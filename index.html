@@ -504,6 +504,18 @@ nav,nav.glass{margin:0 12px!important;top:calc(12px + env(safe-area-inset-top,0p
 </style><style>
 nav,nav.glass{padding:8px!important}
 nav #navCta.btn{border-radius:999px!important;margin-right:0!important;flex:none}
+</style><style>
+/* long-form is the first tab */
+.tabs .ind{transform:translateX(100%)!important}.tabs.long .ind{transform:none!important}
+/* menu links and review stats as plain text */
+nav .links a,.rate div,.rate div.glass{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+nav .links a{padding:6px 8px!important}
+.rate{gap:8px;flex-wrap:nowrap!important}.rate div{padding:8px 16px!important}.rate div::before,.rate div::after,nav .links a::before,nav .links a::after{display:none!important}
+/* channels */
+.mqg{display:flex;justify-content:space-around;flex:none}
+.mq .mqg a{margin:0!important;width:150px!important;height:auto!important;display:flex;flex-direction:column;align-items:center;gap:8px}
+.mq .mqg img,.mq .mqg b{width:64px!important;height:64px!important;flex:none}
+.mq small{font-size:.75rem;color:#9a9a9a;white-space:nowrap}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="liquid" x="-5%" y="-25%" width="110%" height="150%"><feTurbulence id="turb" type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="1" seed="4" result="n"/><feDisplacementMap id="disp" in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -529,7 +541,7 @@ nav #navCta.btn{border-radius:999px!important;margin-right:0!important;flex:none
 
 <section class="s wrap" id="work">
   <h2 id="workTitle"></h2><p class="sub" id="workSub"></p>
-  <div class="tabs glass" id="tabs"><span class="ind"></span><button data-t="short">Short-form</button><button data-t="long">Long-form</button></div>
+  <div class="tabs glass" id="tabs"><span class="ind"></span><button data-t="long">Long-form</button><button data-t="short">Short-form</button></div>
   <div id="gridShort" class="grid short"></div><div id="gridLong" class="grid long" hidden></div>
 </section>
 
@@ -575,7 +587,7 @@ const DEF={
 /* ================================================================ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
-let C=JSON.parse(JSON.stringify(DEF)),tab="short",lastHero="",ri=0,rt;
+let C=JSON.parse(JSON.stringify(DEF)),tab="long",lastHero="",ri=0,rt;
 const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 async function init(){
@@ -620,10 +632,12 @@ function render(){
 let lastW=0;
 function ribbon(){
   const box=$("#chList"),L=C.channels;box.className="mq";lastW=innerWidth;if(!L.length){box.innerHTML="";return}
-  const item=(c,dup)=>`<a href="${esc(chLink(c))}" target="_blank" rel="noopener" title="${esc(c.name)}"${dup?' tabindex="-1" aria-hidden="true"':""}>${c.img?`<img src="${esc(c.img)}" alt="${esc(c.name)}">`:`<b>${esc((c.name||"?").charAt(0))}</b>`}</a>`;
-  const reps=Math.max(1,Math.ceil(innerWidth/(L.length*84)));
-  let half="";for(let r=0;r<reps;r++)half+=L.map(c=>item(c,r>0)).join("");
-  box.innerHTML=`<div class="mqt" style="animation-duration:${reps*L.length*6}s">${half}${half.replace(/<a (?![^>]*aria-hidden)/g,'<a tabindex="-1" aria-hidden="true" ')}</div>`;
+  const subs=c=>{const t=String(c.subs||"").trim();return !t||/sub/i.test(t)?t:t+" subscribers"};
+  const item=(c,dup)=>`<a href="${esc(chLink(c))}" target="_blank" rel="noopener" title="${esc(c.name)}"${dup?' tabindex="-1" aria-hidden="true"':""}>${c.img?`<img src="${esc(c.img)}" alt="${esc(c.name)}">`:`<b>${esc((c.name||"?").charAt(0))}</b>`}<small>${esc(subs(c))}</small></a>`;
+  /* each group is at least as wide as the screen, so a channel is never shown twice side by side */
+  const W=Math.max(box.clientWidth||innerWidth,L.length*170);
+  const group=dup=>`<div class="mqg" style="width:${W}px">${L.map(c=>item(c,dup)).join("")}</div>`;
+  box.innerHTML=`<div class="mqt" style="animation-duration:${Math.round(W/22)}s">${group(false)}${group(true)}</div>`;
 }
 (function(){
   const b=$("#chList");let d=0,sx=0,sl=0,mv=0,rz;

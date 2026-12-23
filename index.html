@@ -516,6 +516,26 @@ nav .links a{padding:6px 8px!important}
 .mq .mqg a{margin:0!important;width:150px!important;height:auto!important;display:flex;flex-direction:column;align-items:center;gap:8px}
 .mq .mqg img,.mq .mqg b{width:64px!important;height:64px!important;flex:none}
 .mq small{font-size:.75rem;color:#9a9a9a;white-space:nowrap}
+</style><style>
+/* ===== LIQUID GLASS (from liquid-glass-cta) ===== */
+nav,nav.glass,.tabs,.tabs .ind,.btn,.btn.dark,.btn.light,nav #navCta.btn,#closeBtn{background:rgba(255,255,255,.01)!important;background-blend-mode:luminosity;-webkit-backdrop-filter:blur(50px)!important;backdrop-filter:blur(50px)!important;border:0!important;box-shadow:4px 4px 4px rgba(0,0,0,.05),inset 0 1px 1px rgba(255,255,255,.15)!important;color:#fff!important}
+.btn,.btn.dark,.btn.light,nav #navCta.btn{border-radius:9999px!important}
+.btn,.tabs{position:relative;overflow:hidden}
+.btn:hover,nav #navCta.btn:hover{background:rgba(255,255,255,.1)!important}
+.tabs .ind{background:rgba(255,255,255,.1)!important}
+.tabs button,.tabs button.on{color:#fff!important}
+nav::before,.tabs::before,.tabs .ind::before,.btn::before,#closeBtn::before{content:""!important;display:block!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:inherit!important;padding:1.4px!important;background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.2) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.2) 80%,rgba(255,255,255,.5) 100%)!important;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;transform:none!important;opacity:1!important}
+</style><style>
+/* no panels behind results and contact details */
+#results .glass,.res,.res>div,.contact,.contact.glass{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#results .glass::before,#results .glass::after,.res>div::before,.res>div::after,.contact::before,.contact::after{display:none!important}
+/* client review card: same liquid glass as the buttons */
+#rvMain,#rvMain.glass{position:relative;background:rgba(255,255,255,.01)!important;background-blend-mode:luminosity;-webkit-backdrop-filter:blur(50px)!important;backdrop-filter:blur(50px)!important;border:0!important;box-shadow:4px 4px 4px rgba(0,0,0,.05),inset 0 1px 1px rgba(255,255,255,.15)!important}
+#rvMain::after{display:none!important}
+#rvMain::before{content:""!important;display:block!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:inherit!important;padding:1.4px!important;background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.2) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.2) 80%,rgba(255,255,255,.5) 100%)!important;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;transform:none!important;opacity:1!important}
+</style><style>
+/* solid white Let's Talk */
+nav #navCta.btn,nav #navCta.btn:hover{background:#fff!important;background-blend-mode:normal;color:#000!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="liquid" x="-5%" y="-25%" width="110%" height="150%"><feTurbulence id="turb" type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="1" seed="4" result="n"/><feDisplacementMap id="disp" in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -909,5 +929,40 @@ init();
 </script>
 <script>
 (function(){const h=document.getElementById("title");function f(){if(h.querySelector("em"))return;const w=h.textContent.trim().split(/\s+/);if(w.length<2)return;const e=document.createElement("em");e.textContent=w.pop();h.textContent=w.join(" ")+" ";h.append(e)}new MutationObserver(f).observe(h,{childList:true});f()})();
+</script>
+<style>
+/* ===== BACKGROUND: rotating sphere of your own videos ===== */
+body{background:transparent!important}
+#orb{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;perspective:1400px;opacity:.45}
+#orb .spin{position:absolute;left:50%;top:50%;transform-style:preserve-3d;animation:orbSpin 90s linear infinite}
+#orb .tile{position:absolute;border-radius:10px;overflow:hidden;background:#1c1c1e;border:1px solid rgba(255,255,255,.14)}
+#orb .tile>*{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes orbSpin{from{transform:rotateX(-10deg) rotateY(0)}to{transform:rotateX(-10deg) rotateY(360deg)}}
+@media (prefers-reduced-motion:reduce){#orb .spin{animation:none}}
+</style>
+<script>
+(function(){
+  const orb=document.createElement("div");orb.id="orb";orb.setAttribute("aria-hidden","true");document.body.prepend(orb);
+  let timer,last="";
+  function draw(){
+    const list=[...C.long.map(v=>({v,wide:true})),...C.shorts.map(v=>({v,wide:false}))];
+    const small=innerWidth<700,N=small?24:36,R=small?Math.max(innerWidth*.62,240):Math.min(innerWidth*.34,520),base=small?58:92;
+    const key=JSON.stringify([list,small,Math.round(R)]);if(key===last||!list.length)return;last=key;
+    const spin=document.createElement("div");spin.className="spin";let playing=small?3:6;
+    for(let i=0;i<N;i++){
+      const {v,wide}=list[i%list.length],info=vinfo(v),t=document.createElement("div");
+      const y=1-(i+.5)/N*2,lat=Math.asin(y*.92)*180/Math.PI,lon=(i*137.508)%360;
+      const w=wide?base*1.6:base*.8,h=wide?base*.9:base*1.42;
+      t.className="tile";t.style.cssText=`width:${w}px;height:${h}px;left:${-w/2}px;top:${-h/2}px;transform:rotateY(${lon}deg) rotateX(${lat}deg) translateZ(${R}px)`;
+      if(info.thumb){const m=new Image();m.alt="";m.onerror=()=>m.remove();m.src=info.thumb;t.append(m)}
+      else if(info.file&&info.url){const m=document.createElement("video");m.muted=m.loop=m.playsInline=true;m.preload="metadata";m.onerror=()=>m.remove();m.src=info.url+"#t=0.5";if(playing>0){playing--;m.autoplay=true}t.append(m)}
+      spin.append(t);
+    }
+    orb.replaceChildren(spin);
+  }
+  const later=()=>{clearTimeout(timer);timer=setTimeout(draw,250)};
+  for(const id of ["gridShort","gridLong"]){const g=document.getElementById(id);if(g)new MutationObserver(later).observe(g,{childList:true})}
+  addEventListener("resize",later);later();
+})();
 </script>
 </body></html>

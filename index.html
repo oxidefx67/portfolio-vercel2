@@ -572,6 +572,157 @@ nav #navCta.btn,nav #navCta.btn:hover{background:#fff!important;background-blend
   <div class="rv glass" id="rvMain"></div><div class="avs" id="rvAv"></div><div class="cnt" id="rvCnt"></div>
 </section>
 
+<section class="s wrap" id="enhance">
+  <h2>Video enhancer</h2><p class="sub">Upscale a short clip 2x with AI. Your video stays on your device.</p>
+  <style>
+    #enhance .ebox{max-width:720px;margin:26px auto 0;display:grid;gap:14px;justify-items:center}
+    #enhance canvas,#enhance video{width:100%;border-radius:12px}
+    #enhance .cmp{position:relative;width:100%}#enhance .cmp canvas{display:block}
+    #enhance .cmp canvas+canvas{position:absolute;inset:0;height:100%}
+    #enhance input,#enhance progress{width:100%;accent-color:#7dff9c}
+    #enhance [hidden]{display:none!important}
+  #enhance{--g:#9dffb0}
+    #enhance h2{color:var(--g)!important}
+    #enhance .ebox{box-sizing:border-box;padding:24px 18px;border-radius:24px;border:1px solid rgba(157,255,176,.35);
+      background:radial-gradient(120% 70% at 50% 0,rgba(80,230,130,.22),transparent 70%),rgba(3,14,7,.75);
+      -webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);
+      box-shadow:inset 0 1px 0 rgba(210,255,220,.3),0 0 60px rgba(60,220,120,.2)}
+    #enhance .btn.dark{background:linear-gradient(180deg,#c4ffd0,#55d97c)!important;color:#03150a!important;border-color:#c4ffd0!important}
+    #enhance .btn.light{background:rgba(157,255,176,.1)!important;color:#c4ffd0!important;border-color:rgba(157,255,176,.45)!important}
+    #enhance input,#enhance progress{accent-color:#7dff9c}
+    #enhance select{width:100%;padding:10px;border-radius:10px;background:#06150b;color:#c4ffd0;border:1px solid rgba(157,255,176,.4)}
+    #enhance label:not(.btn){color:#d9ffe0}#enhance output{float:right;color:var(--g)}
+    #enhance :focus-visible,#enhance .btn:focus-within{outline:2px solid var(--g);outline-offset:2px}
+  </style>
+  <div class="ebox">
+    <label class="btn light">Choose video<input type="file" id="eFile" accept="video/*" hidden></label>
+    <div class="cmp" id="eCmp" hidden><canvas id="eAfter"></canvas><canvas id="eBefore"></canvas></div>
+    <input type="range" id="eSlide" min="0" max="100" value="50" aria-label="Compare before and after" hidden>
+    <div id="eOpts" hidden style="width:100%;display:grid;gap:8px;text-align:left">
+      <label>Output size <select id="oScale"><option value="2">2x upscale</option><option value="1">Original size (clean up)</option></select></label>
+      <label>Improve detail (AI strength) <output></output><input type="range" id="oAi" value="80"></label>
+      <label>Reduce noise <output></output><input type="range" id="oDn" value="0"></label>
+      <label>Sharpen <output></output><input type="range" id="oSh" value="0"></label>
+      <label>Add grain <output></output><input type="range" id="oGr" value="0"></label>
+    </div>
+    <button class="btn dark" id="eGo" hidden>Enhance video</button>
+    <progress id="eBar" max="1" value="0" hidden></progress>
+    <p class="sub" id="eMsg" role="status">Use a clip up to 30 seconds and 720p. Works best in Chrome on a computer.</p>
+    <video id="eOut" controls playsinline hidden></video>
+    <a class="btn light" id="eSave" download="enhanced.mp4" hidden>Download video</a>
+  </div>
+</section>
+<script type="module">
+const MODEL="models/realesr-x4.onnx";
+const ORT="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.webgpu.min.mjs";
+const MB="https://cdn.jsdelivr.net/npm/mediabunny@1.27.0/+esm";
+const el=id=>document.getElementById(id), say=t=>el("eMsg").textContent=t;
+let file,ort,session;
+const inC=document.createElement("canvas"), x4=document.createElement("canvas"), pre=document.createElement("canvas"), soft=document.createElement("canvas");
+const val=id=>el(id).value/100;
+
+async function load(){
+  if(session)return;
+  if(!navigator.gpu)throw new Error("This browser lacks WebGPU. Try the latest Chrome or Edge.");
+  say("Loading the AI model…");
+  ort=await import(ORT);
+  session=await ort.InferenceSession.create(MODEL,{executionProviders:["webgpu"]});
+}
+async function upscale(src,out){
+  const w=inC.width,h=inC.height,n=w*h;
+  pre.width=w;pre.height=h;
+  const pc=pre.getContext("2d",{willReadFrequently:true});
+  pc.drawImage(inC,0,0);
+  pc.filter="blur(1px)";pc.globalAlpha=val("oDn");pc.drawImage(inC,0,0);
+  pc.filter="none";pc.globalAlpha=1;
+  const px=pc.getImageData(0,0,w,h).data, f=new Float32Array(n*3);
+  for(let i=0;i<n;i++)for(let c=0;c<3;c++)f[c*n+i]=px[i*4+c]/255;
+  const res=await session.run({[session.inputNames[0]]:new ort.Tensor("float32",f,[1,3,h,w])});
+  const t=res[session.outputNames[0]], d=t.data, H=t.dims[2], W=t.dims[3], N=W*H;
+  const img=new ImageData(W,H);
+  for(let i=0;i<N;i++){for(let c=0;c<3;c++)img.data[i*4+c]=d[c*N+i]*255;img.data[i*4+3]=255}
+  x4.width=W;x4.height=H;x4.getContext("2d").putImageData(img,0,0);
+  finish(out);
+}
+function finish(out){
+  const W=out.width,H=out.height,c=out.getContext("2d",{willReadFrequently:true});
+  c.imageSmoothingQuality="high";
+  c.drawImage(pre,0,0,W,H);
+  c.globalAlpha=val("oAi");c.drawImage(x4,0,0,W,H);c.globalAlpha=1;
+  const sh=val("oSh")*1.5,gr=val("oGr")*40;
+  if(!sh&&!gr)return;
+  soft.width=W;soft.height=H;
+  const b=soft.getContext("2d",{willReadFrequently:true});
+  b.filter="blur(1.5px)";b.drawImage(out,0,0);
+  const img=c.getImageData(0,0,W,H),d=img.data,bd=b.getImageData(0,0,W,H).data;
+  for(let i=0;i<d.length;i+=4){
+    const n=(Math.random()-.5)*gr;
+    for(let k=0;k<3;k++)d[i+k]+=sh*(d[i+k]-bd[i+k])+n;
+  }
+  c.putImageData(img,0,0);
+}
+function frame(){
+  const k=+el("oScale").value;
+  return [inC.width*k,inC.height*k];
+}
+function size(w,h){
+  const s=Math.min(1,1280/Math.max(w,h));
+  inC.width=Math.round(w*s/2)*2;inC.height=Math.round(h*s/2)*2;
+}
+const clip=()=>el("eBefore").style.clipPath=`inset(0 ${100-el("eSlide").value}% 0 0)`;
+el("eSlide").oninput=clip;
+
+async function preview(){
+  const [w,h]=frame();
+  for(const id of ["eBefore","eAfter"]){el(id).width=w;el(id).height=h}
+  el("eBefore").getContext("2d").drawImage(inC,0,0,w,h);
+  await upscale(null,el("eAfter"));
+}
+const labels=()=>document.querySelectorAll("#eOpts output").forEach(o=>o.value=o.nextElementSibling.value);
+labels();el("eOpts").oninput=labels;
+el("eOpts").onchange=async()=>{
+  el("eGo").disabled=true;say("Updating the preview…");
+  try{await preview();say("Left is the original, right is enhanced.")}catch(err){say(err.message)}
+  el("eGo").disabled=false;
+};
+el("eFile").onchange=async e=>{
+  file=e.target.files[0];if(!file)return;
+  ["eCmp","eSlide","eGo","eOut","eSave","eOpts"].forEach(i=>el(i).hidden=true);
+  try{
+    const v=document.createElement("video");v.muted=true;v.preload="auto";v.src=URL.createObjectURL(file);
+    await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error("Couldn't read this video. Try an MP4."))});
+    if(v.duration>31)throw new Error("Choose a clip of 30 seconds or less.");
+    await new Promise(ok=>{v.onseeked=ok;v.currentTime=v.duration/2});
+    size(v.videoWidth,v.videoHeight);
+    inC.getContext("2d",{willReadFrequently:true}).drawImage(v,0,0,inC.width,inC.height);
+    URL.revokeObjectURL(v.src);
+    await load();say("Making a preview…");
+    await preview();
+    clip();["eCmp","eSlide","eGo","eOpts"].forEach(i=>el(i).hidden=false);
+    say("Left is the original, right is enhanced.");
+  }catch(err){say(err.message)}
+};
+el("eGo").onclick=async()=>{
+  el("eGo").disabled=el("eFile").disabled=true;el("eOpts").inert=true;el("eBar").hidden=false;el("eBar").value=0;
+  try{
+    const M=await import(MB);
+    const input=new M.Input({source:new M.BlobSource(file),formats:M.ALL_FORMATS});
+    const output=new M.Output({format:new M.Mp4OutputFormat(),target:new M.BufferTarget()});
+    const out=document.createElement("canvas");[out.width,out.height]=frame();
+    const job=await M.Conversion.init({input,output,video:{codec:"avc",bitrate:M.QUALITY_HIGH,forceTranscode:true,
+      processedWidth:out.width,processedHeight:out.height,
+      process:async s=>{s.draw(inC.getContext("2d"),0,0,inC.width,inC.height);await upscale(s,out);return out}}});
+    if(!job.isValid)throw new Error("This browser can't convert this video.");
+    job.onProgress=p=>{el("eBar").value=p;say(`Enhancing ${Math.round(p*100)}%. Keep this tab open.`)};
+    await job.execute();
+    const url=URL.createObjectURL(new Blob([output.target.buffer],{type:"video/mp4"}));
+    el("eOut").src=el("eSave").href=url;el("eOut").hidden=el("eSave").hidden=false;
+    say("Your enhanced video is ready.");
+  }catch(err){say(err.message)}
+  el("eGo").disabled=el("eFile").disabled=false;el("eOpts").inert=false;el("eBar").hidden=true;
+};
+</script>
+
 <section class="s wrap" id="contact">
   <h2 id="cTitle"></h2><p class="sub" id="cSub"></p>
   <div class="contact glass"><a class="btn dark" id="cBtn" target="_blank" rel="noopener"></a><div class="chan" id="chan"></div><div class="about" id="about"></div></div>

@@ -13,26 +13,58 @@ p{color:#aaa;text-align:center}
 </style><style>
 .btn,.btn.main{background:radial-gradient(90% 160% at 0 50%,#c42fe673,transparent 62%) padding-box,linear-gradient(180deg,#1d1c20,#111113) padding-box,linear-gradient(95deg,#e56bff,#c42fe659 30%,#ffffff1f 65%,#ffffff8c) border-box!important;border:1px solid transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:inset 8px 0 18px -10px #d946ef,-4px 0 14px -8px #d946ef!important}
 </style>
+<style>
+#stage{position:relative;width:max-content;max-width:100%;margin:18px auto 0;border-radius:18px;overflow:hidden}
+#view{margin:0!important;max-height:65vh}
+#stage.busy #view{filter:blur(6px) brightness(.55)}
+#fx{position:absolute;inset:0;overflow:hidden;display:none}#stage.busy #fx{display:block}
+#fx i{position:absolute;width:80%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#c42fe6aa,transparent 68%);animation:drift 4s ease-in-out infinite alternate}
+#fx i:nth-child(1){left:-20%;top:-15%}#fx i:nth-child(2){right:-25%;bottom:-20%;background:radial-gradient(circle,#4c5dffaa,transparent 68%);animation-delay:-2s}
+#fx b{position:absolute;inset:0;background:radial-gradient(#fff 1px,transparent 1.6px) 0 0/18px 18px;-webkit-mask:linear-gradient(100deg,transparent 35%,#000 50%,transparent 65%);mask:linear-gradient(100deg,transparent 35%,#000 50%,transparent 65%);animation:twinkle 1.6s ease-in-out infinite alternate}
+#fx s{position:absolute;top:-20%;bottom:-20%;width:45%;left:-60%;background:linear-gradient(90deg,transparent,#ffffff55,transparent);transform:skewX(-15deg);animation:sweep 2s linear infinite}
+#fx span{position:absolute;left:8px;right:8px;top:50%;transform:translateY(-50%);text-align:center;font-weight:600;font-size:14px}
+.reveal{animation:reveal 1.2s ease both}
+@keyframes drift{to{transform:translate(35%,30%) scale(1.3)}}
+@keyframes twinkle{from{opacity:.25}to{opacity:.9}}
+@keyframes sweep{to{transform:translateX(380%) skewX(-15deg)}}
+@keyframes reveal{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0);filter:blur(0)}}
+@media (prefers-reduced-motion:reduce){#fx i,#fx b,#fx s,.reveal{animation:none}}
+#tune{display:block;margin-top:14px;font-size:13px;color:#aaa}#tune input{width:100%;accent-color:#c42fe6}
+</style>
 </head><body><main>
 <a href="tools.html">← Back to tools</a>
 <h1>Background <em>remover</em></h1>
 <p style="margin:-18px 0 22px;font-size:14px">Cut out the background of any photo and save it as a transparent PNG.</p>
 <label class="btn main" for="file">Choose an image</label><input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-<img id="view" alt="" hidden>
+<div id="stage" hidden><img id="view" alt=""><div id="fx" aria-hidden="true"><i></i><i></i><b></b><s></s><span id="step"></span></div></div>
+<label id="tune" hidden>Edge cleanup<input id="edge" type="range" min="0" max="45" value="12"></label>
 <a id="save" class="btn" download="no-background.png" hidden>Download PNG</a>
 <p id="msg" role="status">Your image is processed on your own device.</p>
 </main><script type="module">
-const $=id=>document.getElementById(id);let url;
+const $=id=>document.getElementById(id);let url,raw;
+async function finish(){
+  const bmp=await createImageBitmap(raw),c=document.createElement("canvas");c.width=bmp.width;c.height=bmp.height;
+  const x=c.getContext("2d");x.drawImage(bmp,0,0);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data,lo=$("edge").value*2.55,hi=255-lo;
+  for(let i=3;i<p.length;i+=4)p[i]=(p[i]-lo)*255/(hi-lo); /* removes faint haze, firms up edges */
+  x.putImageData(d,0,0);
+  const out=await new Promise(r=>c.toBlob(r,"image/png"));
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(out);$("view").src=$("save").href=url;
+}
+$("edge").onchange=finish;
 $("file").onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  $("file").disabled=true;$("save").hidden=true;$("view").src=URL.createObjectURL(f);$("view").hidden=false;
-  $("msg").textContent="Removing background. The first time takes longer because the model downloads.";
+  $("file").disabled=true;$("save").hidden=$("tune").hidden=true;
+  $("view").classList.remove("reveal");$("view").src=URL.createObjectURL(f);$("stage").hidden=false;$("stage").classList.add("busy");
+  $("step").textContent="Getting ready…";$("msg").textContent="The first time takes longer because the model downloads.";
   try{
     const {removeBackground}=await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm");
-    const out=await removeBackground(f);
-    if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(out);
-    $("view").src=$("save").href=url;$("save").hidden=false;$("msg").textContent="Done.";
-  }catch(err){console.error(err);$("msg").textContent="Couldn’t process this image. Check your internet connection and try again."}
-  $("file").disabled=false;e.target.value="";
+    const big=matchMedia("(pointer:fine)").matches;
+    raw=await removeBackground(f,{model:big?"isnet":"isnet_fp16",output:{format:"image/png",quality:1},
+      progress:(key,now,total)=>{$("step").textContent=key.startsWith("fetch")?`Downloading model ${Math.round(now/total*100)||0}%`:"Removing background…"}});
+    await finish();
+    $("view").classList.add("reveal");$("save").hidden=$("tune").hidden=false;$("msg").textContent="Done.";
+  }catch(err){console.error(err);$("stage").hidden=true;$("msg").textContent="Couldn’t process this image. Check your internet connection and try again."}
+  $("stage").classList.remove("busy");$("file").disabled=false;e.target.value="";
 };
 </script></body></html>

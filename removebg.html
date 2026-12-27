@@ -31,39 +31,89 @@ p{color:#aaa;text-align:center}
 @media (prefers-reduced-motion:reduce){#fx i,#fx b,#fx s,.reveal{animation:none}}
 #tune{display:block;margin-top:14px;font-size:13px;color:#aaa}#tune input{width:100%;accent-color:#c42fe6}
 </style>
+<style>
+body{overflow-x:hidden}
+#stage{width:100%!important}#view{display:block;width:100%;height:auto;max-height:none!important}
+#stage.busy #view{filter:blur(6px) brightness(.55)}
+#panel label{display:block;margin-top:12px;font-size:13px;color:#aaa}#panel input[type=range]{width:100%;accent-color:#c42fe6}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.row button,.row input{height:36px;border-radius:99px;border:1px solid #ffffff33;background:#17171a;color:#fff;font:500 13px Inter,sans-serif;padding:0 14px;cursor:pointer}
+.row button.on{background:#fff;color:#000}.row input[type=color]{width:52px;padding:4px 8px}
+</style>
 </head><body><main>
 <a href="tools.html">← Back to tools</a>
 <h1>Background <em>remover</em></h1>
 <p style="margin:-18px 0 22px;font-size:14px">Cut out the background of any photo and save it as a transparent PNG.</p>
 <label class="btn main" for="file">Choose an image</label><input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-<div id="stage" hidden><img id="view" alt=""><div id="fx" aria-hidden="true"><i></i><i></i><b></b><s></s><span id="step"></span></div></div>
-<label id="tune" hidden>Edge cleanup<input id="edge" type="range" min="0" max="45" value="12"></label>
-<a id="save" class="btn" download="no-background.png" hidden>Download PNG</a>
+<div id="stage" hidden><canvas id="view"></canvas><div id="fx" aria-hidden="true"><i></i><i></i><b></b><s></s><span id="step"></span></div></div>
+<div id="panel" hidden>
+<div class="row" id="tools"><button data-m="tap">Tap to erase</button><button data-m="erase">Erase brush</button><button data-m="restore">Restore brush</button><button id="undo">Undo</button></div>
+<label>Brush size / tap strength<input id="size" type="range" min="5" max="80" value="28"></label>
+<label>Feather<input id="feather" type="range" min="0" max="20" value="1"></label>
+<label>Edge cleanup<input id="edge" type="range" min="0" max="45" value="8"></label>
+<div class="row" id="bgs">Background <button data-c="" class="on">None</button><button data-c="#ffffff">White</button><button data-c="#000000">Black</button><input id="color" type="color" value="#7b1fa2" aria-label="Custom background color"></div>
+</div>
+<a id="save" class="btn" href="#" hidden>Download PNG</a>
 <p id="msg" role="status">Your image is processed on your own device.</p>
 </main><script type="module">
-const $=id=>document.getElementById(id);let url,raw;
-async function finish(){
-  const bmp=await createImageBitmap(raw),c=document.createElement("canvas");c.width=bmp.width;c.height=bmp.height;
-  const x=c.getContext("2d");x.drawImage(bmp,0,0);
-  const d=x.getImageData(0,0,c.width,c.height),p=d.data,lo=$("edge").value*2.55,hi=255-lo;
-  for(let i=3;i<p.length;i+=4)p[i]=(p[i]-lo)*255/(hi-lo); /* removes faint haze, firms up edges */
-  x.putImageData(d,0,0);
-  const out=await new Promise(r=>c.toBlob(r,"image/png"));
-  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(out);$("view").src=$("save").href=url;
+const $=id=>document.getElementById(id),view=$("view"),vx=view.getContext("2d");
+const canvas=(w,h)=>Object.assign(document.createElement("canvas"),{width:w,height:h});
+let W,H,orig,color,auto,edit,history=[],mode="",bg="",last;
+function render(){
+  const lo=$("edge").value*2.55,mask=canvas(W,H),mx=mask.getContext("2d"),m=mx.createImageData(W,H);
+  for(let i=0;i<W*H;i++)m.data[i*4+3]=edit[i]===1?0:edit[i]===2?255:(auto[i]-lo)*255/(255-2*lo);
+  mx.putImageData(m,0,0);
+  const cut=canvas(W,H),cx=cut.getContext("2d");cx.drawImage(orig,0,0);cx.globalCompositeOperation="destination-in";
+  const f=$("feather").value*Math.max(W,H)/1500;
+  if(f){const soft=canvas(W,H),sx=soft.getContext("2d");sx.filter=`blur(${f}px)`;sx.drawImage(mask,0,0);cx.drawImage(soft,0,0);cx.drawImage(mask,0,0)}else cx.drawImage(mask,0,0);
+  vx.clearRect(0,0,W,H);if(bg){vx.fillStyle=bg;vx.fillRect(0,0,W,H)}vx.drawImage(cut,0,0);
 }
-$("edge").onchange=finish;
+let queued=false;const later=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;render()})}};
+const save=()=>{history.push(edit.slice());if(history.length>8)history.shift()};
+const point=e=>{const r=view.getBoundingClientRect();return[Math.round((e.clientX-r.left)*W/r.width),Math.round((e.clientY-r.top)*H/r.height),W/r.width]};
+function tap(x,y){ /* removes the connected patch of similar color */
+  if(x<0||y<0||x>=W||y>=H)return;
+  const seed=(y*W+x)*4,tol=+$("size").value,seen=new Uint8Array(W*H),stack=[y*W+x];
+  while(stack.length){
+    const i=stack.pop();if(seen[i])continue;seen[i]=1;
+    if(edit[i]===1||(Math.abs(color[i*4]-color[seed])+Math.abs(color[i*4+1]-color[seed+1])+Math.abs(color[i*4+2]-color[seed+2]))/3>tol)continue;
+    edit[i]=1;const px=i%W;
+    if(px>0)stack.push(i-1);if(px<W-1)stack.push(i+1);if(i>=W)stack.push(i-W);if(i<W*(H-1))stack.push(i+W);
+  }
+}
+function paint(e){
+  const [x,y,k]=point(e),r=$("size").value*k/2,v=mode==="erase"?1:2,[ax,ay]=last||[x,y];
+  const n=Math.max(1,Math.ceil(Math.hypot(x-ax,y-ay)/(r/2)));
+  for(let s=0;s<=n;s++){const cx=ax+(x-ax)*s/n,cy=ay+(y-ay)*s/n;
+    for(let py=Math.max(0,cy-r|0);py<Math.min(H,cy+r);py++)for(let px=Math.max(0,cx-r|0);px<Math.min(W,cx+r);px++)if((px-cx)**2+(py-cy)**2<=r*r)edit[py*W+px]=v}
+  last=[x,y];later();
+}
+view.onpointerdown=e=>{if(!mode||!edit)return;save();if(mode==="tap"){const [x,y]=point(e);tap(x,y);later();return}view.setPointerCapture(e.pointerId);last=null;paint(e)};
+view.onpointermove=e=>{if(view.hasPointerCapture(e.pointerId))paint(e)};
+$("tools").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id==="undo"){const h=history.pop();if(h){edit=h;render()}return}
+  mode=mode===b.dataset.m?"":b.dataset.m;view.style.touchAction=mode?"none":"auto";
+  for(const t of $("tools").children)t.classList.toggle("on",t.dataset.m===mode&&!!mode)};
+$("feather").oninput=$("edge").oninput=later;
+function setBg(c,el){bg=c;for(const b of $("bgs").querySelectorAll("button"))b.classList.toggle("on",b===el);later()}
+$("bgs").onclick=e=>{if(e.target.dataset.c!==undefined)setBg(e.target.dataset.c,e.target)};
+$("color").oninput=e=>setBg(e.target.value);
+$("save").onclick=e=>{e.preventDefault();view.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="no-background.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)})};
 $("file").onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  $("file").disabled=true;$("save").hidden=$("tune").hidden=true;
-  $("view").classList.remove("reveal");$("view").src=URL.createObjectURL(f);$("stage").hidden=false;$("stage").classList.add("busy");
+  $("file").disabled=true;$("save").hidden=$("panel").hidden=true;edit=null;history=[];
+  view.classList.remove("reveal");$("stage").hidden=false;$("stage").classList.add("busy");
   $("step").textContent="Getting ready…";$("msg").textContent="The first time takes longer because the model downloads.";
   try{
+    orig=await createImageBitmap(f);W=view.width=orig.width;H=view.height=orig.height;vx.drawImage(orig,0,0);
+    color=vx.getImageData(0,0,W,H).data;
     const {removeBackground}=await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm");
-    const big=matchMedia("(pointer:fine)").matches;
-    raw=await removeBackground(f,{model:big?"isnet":"isnet_fp16",output:{format:"image/png",quality:1},
+    const raw=await removeBackground(f,{model:matchMedia("(pointer:fine)").matches?"isnet":"isnet_fp16",output:{format:"image/png",quality:1},
       progress:(key,now,total)=>{$("step").textContent=key.startsWith("fetch")?`Downloading model ${Math.round(now/total*100)||0}%`:"Removing background…"}});
-    await finish();
-    $("view").classList.add("reveal");$("save").hidden=$("tune").hidden=false;$("msg").textContent="Done.";
+    const t=canvas(W,H),tx=t.getContext("2d");tx.drawImage(await createImageBitmap(raw),0,0,W,H);
+    const d=tx.getImageData(0,0,W,H).data;auto=new Uint8ClampedArray(W*H);for(let i=0;i<W*H;i++)auto[i]=d[i*4+3];
+    edit=new Uint8Array(W*H);render();view.classList.add("reveal");$("save").hidden=$("panel").hidden=false;
+    $("msg").textContent="Leftover spot? Choose Tap to erase, then tap it.";
   }catch(err){console.error(err);$("stage").hidden=true;$("msg").textContent="Couldn’t process this image. Check your internet connection and try again."}
   $("stage").classList.remove("busy");$("file").disabled=false;e.target.value="";
 };

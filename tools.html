@@ -28,7 +28,7 @@ h1{letter-spacing:-.045em;font-size:44px}
 .cap{padding:30px 16px 12px}.cap h2{font-size:17px;margin:0}.cap p{font-size:12px}
 .glare{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s}
 a.card{touch-action:pan-y}
-</style></head><body><div style="display:flex;align-items:center;max-width:640px;margin:0 auto;padding:12px 16px 0"><a href="index.html" id="home"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Home</a><span id="barEnd"></span></div>
+</style></head><body><nav id="bar"><a class="brand" href="index.html"><span id="logoSlot">Y</span><span id="navName">Your Name</span></a><div class="links"><a href="index.html#work">Work</a><a href="index.html#results">Results</a><a href="index.html#reviews">Reviews</a><a href="index.html#contact">Contact</a></div><a href="index.html#contact" id="navCta">Let’s talk</a></nav>
 <style>
 .ab{flex:none;width:40px;height:40px;padding:0;margin:0 8px 0 auto;border-radius:12px;border:1px solid #ffffff30;background:#ffffff12;color:#fff;cursor:pointer;display:grid;place-items:center}
 .ap{position:fixed;top:72px;right:14px;z-index:999;width:min(320px,calc(100vw - 28px));display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;padding:20px 12px;border-radius:26px;border:1px solid #ffffff40;background:#141416f2;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 24px 60px #000c}
@@ -80,7 +80,7 @@ a.card{touch-action:pan-y}
 <a href="receipt.html" class="card"><div class="pre"><div class="slip"><b>RECEIPT</b><i></i><i></i><i></i><strong>₹ 5,000</strong></div><em>Open tool →</em><div class="cap"><h2>Receipt generator</h2><p>Create a clean payment receipt and save it as a PDF.</p></div></div></a>
 <a href="removebg.html" class="card"><div class="pre"><div class="big">PNG</div><em>Open tool →</em><div class="cap"><h2>Background remover</h2><p>Cut out the background of an image and save it as a PNG.</p></div></div></a>
 </main><script>
-(async()=>{for(const u of ["/api/content","content.json"]){try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)continue;const d=await r.json();if(d&&d.name){if(d.apps)window.__apps(d.apps);break}}catch(e){}}})();
+(async()=>{for(const u of ["/api/content","content.json"]){try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)continue;const d=await r.json();if(d&&d.name){document.getElementById("navName").textContent=d.name;if(d.navCta)document.getElementById("navCta").textContent=d.navCta;const sl=document.getElementById("logoSlot");sl.textContent=d.name.charAt(0);if(d.logo){const im=new Image();im.alt="";im.onload=()=>sl.replaceChildren(im);im.src=d.logo}if(d.apps)window.__apps(d.apps);break}}catch(e){}}})();
 </script>
 <style id="cosmic">
 html{background:#08080a!important}body{background:transparent!important}
@@ -126,5 +126,22 @@ html body .card .pre:not(#x):not(#y):not(#z):not(#w){border:1px solid transparen
 .card{transition:transform .18s ease,opacity .18s ease!important}
 .card:active{transform:scale(.97);opacity:.85}
 @media (prefers-reduced-motion:reduce){.card{transition:none!important}}
+</style>
+<style>
+/* liquid glass dock, same thin edge as the portfolio bar */
+html body .ap:not(#x):not(#y):not(#z):not(#w):not(#v){background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 45%,rgba(255,255,255,.09))!important;-webkit-backdrop-filter:blur(22px) saturate(180%)!important;backdrop-filter:blur(22px) saturate(180%)!important;border:0.6px solid rgba(255,255,255,.28)!important}
+</style>
+<style>
+/* same bar as the front page */
+html body nav#bar:not(#x):not(#y):not(#z):not(#w){position:sticky;top:12px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 12px 0;padding:8px;border-radius:999px!important;border:1px solid rgba(255,255,255,.22)!important;background:rgba(255,255,255,.07)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important}
+#bar .brand{flex:1;min-width:0;display:flex;align-items:center;gap:10px;font:500 15.2px Inter,sans-serif;letter-spacing:-.24px}
+#navName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#logoSlot{flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#cfcfcf,#e8e8e8);color:#111}
+#logoSlot img{width:100%;height:100%;object-fit:cover}
+#bar .links{display:flex;gap:2px}#bar .links a{padding:6px 8px;font:13.76px Inter,sans-serif}
+@media (max-width:900px){#bar .links{display:none}}
+html body #bar .ab:not(#x):not(#y):not(#z):not(#w){margin:0 8px 0 0;width:36px;height:36px}
+html body #bar #navCta:not(#x):not(#y):not(#z):not(#w){flex:none;padding:8px 14px;border-radius:999px;font:500 12.8px/19.84px Inter,sans-serif;white-space:nowrap;color:#fff!important;border:1px solid transparent!important;background:radial-gradient(90% 160% at 0 50%,#c42fe673,transparent 62%) padding-box,linear-gradient(180deg,#1d1c20,#111113) padding-box,linear-gradient(95deg,#e56bff,#c42fe659 30%,#ffffff1f 65%,#ffffff8c) border-box!important;box-shadow:inset 8px 0 18px -10px #d946ef,-4px 0 14px -8px #d946ef!important}
+@media (min-width:901px){html body #bar #navCta:not(#x):not(#y):not(#z):not(#w){padding:9px 18px;font-size:13.6px}}
 </style>
 </body></html>

@@ -40,6 +40,9 @@ body{overflow-x:hidden}
 .row button,.row input{height:36px;border-radius:99px;border:1px solid #ffffff33;background:#17171a;color:#fff;font:500 13px Inter,sans-serif;padding:0 14px;cursor:pointer}
 .row button.on{background:#fff;color:#000}.row input[type=color]{width:52px;padding:4px 8px}
 </style>
+<style>
+body,#view,button,label{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+</style>
 </head><body><main>
 <a href="tools.html">← Back to tools</a>
 <h1>Background <em>remover</em></h1>
@@ -58,61 +61,79 @@ body{overflow-x:hidden}
 </main><script type="module">
 const $=id=>document.getElementById(id),view=$("view"),vx=view.getContext("2d");
 const canvas=(w,h)=>Object.assign(document.createElement("canvas"),{width:w,height:h});
-let W,H,orig,color,auto,edit,history=[],mode="",bg="",last;
-function render(){
-  const lo=$("edge").value*2.55,mask=canvas(W,H),mx=mask.getContext("2d"),m=mx.createImageData(W,H);
-  for(let i=0;i<W*H;i++)m.data[i*4+3]=edit[i]===1?0:edit[i]===2?255:(auto[i]-lo)*255/(255-2*lo);
-  mx.putImageData(m,0,0);
-  const cut=canvas(W,H),cx=cut.getContext("2d");cx.drawImage(orig,0,0);cx.globalCompositeOperation="destination-in";
-  const f=$("feather").value*Math.max(W,H)/1500;
-  if(f){const soft=canvas(W,H),sx=soft.getContext("2d");sx.filter=`blur(${f}px)`;sx.drawImage(mask,0,0);cx.drawImage(soft,0,0);cx.drawImage(mask,0,0)}else cx.drawImage(mask,0,0);
-  vx.clearRect(0,0,W,H);if(bg){vx.fillStyle=bg;vx.fillRect(0,0,W,H)}vx.drawImage(cut,0,0);
+let W,H,orig,rawImg,color,base,add,del,mask,cut,history=[],mode="",bg="",last;
+const ctx=c=>c.getContext("2d");
+function levels(img,w,h){ /* AI mask with edge cleanup applied */
+  const c=canvas(w,h),x=c.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0,w,h);
+  const d=x.getImageData(0,0,w,h),p=d.data,lo=$("edge").value*2.55,k=255/(255-2*lo);
+  for(let i=3;i<p.length;i+=4)p[i]=(p[i]-lo)*k;
+  x.putImageData(d,0,0);return c;
 }
+function compose(out,src,b,a,d){ /* out = picture, cut by (AI mask - erased + restored), over the background */
+  const w=out.width,h=out.height,m=out===view?mask:canvas(w,h),t=out===view?cut:canvas(w,h),mx=ctx(m),tx=ctx(t),ox=ctx(out);
+  mx.globalCompositeOperation="copy";mx.drawImage(b,0,0,w,h);
+  mx.globalCompositeOperation="destination-out";mx.drawImage(d,0,0,w,h);
+  mx.globalCompositeOperation="source-over";mx.drawImage(a,0,0,w,h);
+  tx.globalCompositeOperation="copy";tx.drawImage(src,0,0,w,h);
+  tx.globalCompositeOperation="destination-in";
+  const f=$("feather").value*Math.max(w,h)/1500;
+  if(f){tx.filter=`blur(${f}px)`;tx.drawImage(m,0,0);tx.filter="none"}
+  tx.drawImage(m,0,0);
+  ox.clearRect(0,0,w,h);if(bg){ox.fillStyle=bg;ox.fillRect(0,0,w,h)}ox.drawImage(t,0,0);
+}
+const render=()=>compose(view,orig,base,add,del);
 let queued=false;const later=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;render()})}};
-const save=()=>{history.push(edit.slice());if(history.length>8)history.shift()};
+const copy=c=>{const n=canvas(W,H);ctx(n).drawImage(c,0,0);return n};
+const save=()=>{history.push([copy(add),copy(del)]);if(history.length>8)history.shift()};
 const point=e=>{const r=view.getBoundingClientRect();return[Math.round((e.clientX-r.left)*W/r.width),Math.round((e.clientY-r.top)*H/r.height),W/r.width]};
 function tap(x,y){ /* removes the connected patch of similar color */
   if(x<0||y<0||x>=W||y>=H)return;
-  const seed=(y*W+x)*4,tol=+$("size").value,seen=new Uint8Array(W*H),stack=[y*W+x];
+  const seed=(y*W+x)*4,tol=$("size").value*3,seen=new Uint8Array(W*H),stack=[y*W+x],hit=new ImageData(W,H);
   while(stack.length){
     const i=stack.pop();if(seen[i])continue;seen[i]=1;
-    if(edit[i]===1||(Math.abs(color[i*4]-color[seed])+Math.abs(color[i*4+1]-color[seed+1])+Math.abs(color[i*4+2]-color[seed+2]))/3>tol)continue;
-    edit[i]=1;const px=i%W;
+    if(Math.abs(color[i*4]-color[seed])+Math.abs(color[i*4+1]-color[seed+1])+Math.abs(color[i*4+2]-color[seed+2])>tol)continue;
+    hit.data[i*4+3]=255;const px=i%W;
     if(px>0)stack.push(i-1);if(px<W-1)stack.push(i+1);if(i>=W)stack.push(i-W);if(i<W*(H-1))stack.push(i+W);
   }
+  const h=canvas(W,H);ctx(h).putImageData(hit,0,0);
+  ctx(del).drawImage(h,0,0);const a=ctx(add);a.globalCompositeOperation="destination-out";a.drawImage(h,0,0);a.globalCompositeOperation="source-over";
 }
 function paint(e){
-  const [x,y,k]=point(e),r=$("size").value*k/2,v=mode==="erase"?1:2,[ax,ay]=last||[x,y];
-  const n=Math.max(1,Math.ceil(Math.hypot(x-ax,y-ay)/(r/2)));
-  for(let s=0;s<=n;s++){const cx=ax+(x-ax)*s/n,cy=ay+(y-ay)*s/n;
-    for(let py=Math.max(0,cy-r|0);py<Math.min(H,cy+r);py++)for(let px=Math.max(0,cx-r|0);px<Math.min(W,cx+r);px++)if((px-cx)**2+(py-cy)**2<=r*r)edit[py*W+px]=v}
+  const [x,y,k]=point(e),[ax,ay]=last||[x,y];
+  for(const [c,op] of mode==="erase"?[[del,"source-over"],[add,"destination-out"]]:[[add,"source-over"],[del,"destination-out"]]){
+    const g=ctx(c);g.globalCompositeOperation=op;g.lineCap="round";g.lineWidth=$("size").value*k;
+    g.beginPath();g.moveTo(ax,ay);g.lineTo(x+.01,y);g.stroke();g.globalCompositeOperation="source-over";
+  }
   last=[x,y];later();
 }
-view.onpointerdown=e=>{if(!mode||!edit)return;save();if(mode==="tap"){const [x,y]=point(e);tap(x,y);later();return}view.setPointerCapture(e.pointerId);last=null;paint(e)};
+view.onpointerdown=e=>{if(!mode||!base)return;e.preventDefault();save();if(mode==="tap"){const [x,y]=point(e);tap(x,y);later();return}view.setPointerCapture(e.pointerId);last=null;paint(e)};
 view.onpointermove=e=>{if(view.hasPointerCapture(e.pointerId))paint(e)};
 $("tools").onclick=e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.id==="undo"){const h=history.pop();if(h){edit=h;render()}return}
+  if(b.id==="undo"){const h=history.pop();if(h){[add,del]=h;render()}return}
   mode=mode===b.dataset.m?"":b.dataset.m;view.style.touchAction=mode?"none":"auto";
   for(const t of $("tools").children)t.classList.toggle("on",t.dataset.m===mode&&!!mode)};
-$("feather").oninput=$("edge").oninput=later;
+$("feather").oninput=later;
+let slow;$("edge").oninput=()=>{clearTimeout(slow);slow=setTimeout(()=>{base=levels(rawImg,W,H);render()},80)};
 function setBg(c,el){bg=c;for(const b of $("bgs").querySelectorAll("button"))b.classList.toggle("on",b===el);later()}
 $("bgs").onclick=e=>{if(e.target.dataset.c!==undefined)setBg(e.target.dataset.c,e.target)};
 $("color").oninput=e=>setBg(e.target.value);
-$("save").onclick=e=>{e.preventDefault();view.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="no-background.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)})};
+$("save").onclick=e=>{ /* full resolution is only built when downloading */
+  e.preventDefault();const w=orig.width,h=orig.height,out=canvas(w,h);compose(out,orig,levels(rawImg,w,h),add,del);
+  out.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="no-background.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)});
+};
 $("file").onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  $("file").disabled=true;$("save").hidden=$("panel").hidden=true;edit=null;history=[];
+  $("file").disabled=true;$("save").hidden=$("panel").hidden=true;base=null;history=[];
   view.classList.remove("reveal");$("stage").hidden=false;$("stage").classList.add("busy");
   $("step").textContent="Getting ready…";$("msg").textContent="The first time takes longer because the model downloads.";
   try{
-    orig=await createImageBitmap(f);W=view.width=orig.width;H=view.height=orig.height;vx.drawImage(orig,0,0);
+    orig=await createImageBitmap(f);const q=Math.min(1,1100/Math.max(orig.width,orig.height));W=view.width=Math.round(orig.width*q);H=view.height=Math.round(orig.height*q);vx.drawImage(orig,0,0,W,H);
     color=vx.getImageData(0,0,W,H).data;
     const {removeBackground}=await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm");
     const raw=await removeBackground(f,{model:matchMedia("(pointer:fine)").matches?"isnet":"isnet_fp16",output:{format:"image/png",quality:1},
       progress:(key,now,total)=>{$("step").textContent=key.startsWith("fetch")?`Downloading model ${Math.round(now/total*100)||0}%`:"Removing background…"}});
-    const t=canvas(W,H),tx=t.getContext("2d");tx.drawImage(await createImageBitmap(raw),0,0,W,H);
-    const d=tx.getImageData(0,0,W,H).data;auto=new Uint8ClampedArray(W*H);for(let i=0;i<W*H;i++)auto[i]=d[i*4+3];
-    edit=new Uint8Array(W*H);render();view.classList.add("reveal");$("save").hidden=$("panel").hidden=false;
+    rawImg=await createImageBitmap(raw);
+    base=levels(rawImg,W,H);add=canvas(W,H);del=canvas(W,H);mask=canvas(W,H);cut=canvas(W,H);render();view.classList.add("reveal");$("save").hidden=$("panel").hidden=false;
     $("msg").textContent="Leftover spot? Choose Tap to erase, then tap it.";
   }catch(err){console.error(err);$("stage").hidden=true;$("msg").textContent="Couldn’t process this image. Check your internet connection and try again."}
   $("stage").classList.remove("busy");$("file").disabled=false;e.target.value="";

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Background remover</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08080a;color:#fff;font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:18px 18px 50px}a{color:inherit;text-decoration:none}
+h1{text-align:center;font-weight:500;font-size:40px;letter-spacing:-.045em}h1 em{font-family:"Instrument Serif",serif;font-weight:400;color:#a8a8ad}
+.btn{display:block;width:100%;margin-top:12px;padding:14px;border-radius:99px;border:1px solid #ffffff44;background:#17171a;color:#fff;font:600 15px Inter,sans-serif;text-align:center;cursor:pointer}
+.btn.main{background:#fff;color:#000}[hidden]{display:none!important}
+#view{display:block;max-width:100%;margin:18px auto 0;border-radius:18px;background:repeating-conic-gradient(#2a2a2e 0 25%,#1a1a1d 0 50%) 0/20px 20px}
+p{color:#aaa;text-align:center}
+</style><style>
+.btn,.btn.main{background:radial-gradient(90% 160% at 0 50%,#c42fe673,transparent 62%) padding-box,linear-gradient(180deg,#1d1c20,#111113) padding-box,linear-gradient(95deg,#e56bff,#c42fe659 30%,#ffffff1f 65%,#ffffff8c) border-box!important;border:1px solid transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:inset 8px 0 18px -10px #d946ef,-4px 0 14px -8px #d946ef!important}
+</style>
+</head><body><main>
+<a href="tools.html">← Back to tools</a>
+<h1>Background <em>remover</em></h1>
+<p style="margin:-18px 0 22px;font-size:14px">Cut out the background of any photo and save it as a transparent PNG.</p>
+<label class="btn main" for="file">Choose an image</label><input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+<img id="view" alt="" hidden>
+<a id="save" class="btn" download="no-background.png" hidden>Download PNG</a>
+<p id="msg" role="status">Your image is processed on your own device.</p>
+</main><script type="module">
+const $=id=>document.getElementById(id);let url;
+$("file").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  $("file").disabled=true;$("save").hidden=true;$("view").src=URL.createObjectURL(f);$("view").hidden=false;
+  $("msg").textContent="Removing background. The first time takes longer because the model downloads.";
+  try{
+    const {removeBackground}=await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm");
+    const out=await removeBackground(f);
+    if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(out);
+    $("view").src=$("save").href=url;$("save").hidden=false;$("msg").textContent="Done.";
+  }catch(err){console.error(err);$("msg").textContent="Couldn’t process this image. Check your internet connection and try again."}
+  $("file").disabled=false;e.target.value="";
+};
+</script></body></html>

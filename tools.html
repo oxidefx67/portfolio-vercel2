@@ -78,6 +78,7 @@ a.card{touch-action:pan-y}
 <a href="index.html">← Back to portfolio</a>
 <h1>Editing <em>tools</em></h1>
 <a href="receipt.html" class="card"><div class="pre"><div class="slip"><b>RECEIPT</b><i></i><i></i><i></i><strong>₹ 5,000</strong></div><em>Open tool →</em><div class="cap"><h2>Receipt generator</h2><p>Create a clean payment receipt and save it as a PDF.</p></div></div></a>
+<a href="removebg.html" class="card"><div class="pre"><div class="big">PNG</div><em>Open tool →</em><div class="cap"><h2>Background remover</h2><p>Cut out the background of an image and save it as a PNG.</p></div></div></a>
 </main><script>
 const c=document.querySelector("a.card");
 c.addEventListener("click",e=>{
@@ -123,5 +124,11 @@ html body #avail.off i:not(#x):not(#y):not(#z):not(#w){background:#ff4d4d!import
 /* frosted glass: top bar and buttons */
 html body nav:not(#x):not(#y):not(#z):not(#w),html body .ab:not(#x):not(#y):not(#z):not(#w),html body #avail:not(#x):not(#y):not(#z):not(#w){background:rgba(255,255,255,.07)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:none!important;color:#fff!important}
 html body nav:not(#x):not(#y):not(#z):not(#w)::before,html body .ab:not(#x):not(#y):not(#z):not(#w)::before,html body .ab:not(#x):not(#y):not(#z):not(#w)::after,html body #avail:not(#x):not(#y):not(#z):not(#w)::before{display:none!important}
+</style>
+<style>
+html body .pre:not(#x):not(#y):not(#z):not(#w){background:linear-gradient(to top,#000 0,#2a0840 45%,#7b1fa2 100%)!important}
+</style>
+<style>
+html body .pre:not(#x):not(#y):not(#z):not(#w){border:0.4px solid #ffffffb3!important;border-radius:18px!important;background-origin:border-box!important}
 </style>
 </body></html>

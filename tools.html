@@ -28,7 +28,7 @@ h1{letter-spacing:-.045em;font-size:44px}
 .cap{padding:30px 16px 12px}.cap h2{font-size:17px;margin:0}.cap p{font-size:12px}
 .glare{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s}
 a.card{touch-action:pan-y}
-</style></head><body><div style="display:flex;align-items:center;max-width:640px;margin:0 auto;padding:12px 16px 0"><a href="index.html" style="font-weight:600;text-decoration:none;color:#fff" id="barName">Home</a><span id="barEnd"></span></div>
+</style></head><body><div style="display:flex;align-items:center;max-width:640px;margin:0 auto;padding:12px 16px 0"><a href="index.html" id="home"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Home</a><span id="barEnd"></span></div>
 <style>
 .ab{flex:none;width:40px;height:40px;padding:0;margin:0 8px 0 auto;border-radius:12px;border:1px solid #ffffff30;background:#ffffff12;color:#fff;cursor:pointer;display:grid;place-items:center}
 .ap{position:fixed;top:72px;right:14px;z-index:999;width:min(320px,calc(100vw - 28px));display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;padding:20px 12px;border-radius:26px;border:1px solid #ffffff40;background:#141416f2;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 24px 60px #000c}
@@ -75,31 +75,12 @@ a.card{touch-action:pan-y}
 })();
 </script>
 <main>
-<a href="index.html">← Back to portfolio</a>
 <h1>Editing <em>tools</em></h1>
+<p class="why">Editing is more than the timeline. I added these to handle the small jobs around every project, like billing a client or cutting out a subject for a thumbnail, in one place and for free.</p>
 <a href="receipt.html" class="card"><div class="pre"><div class="slip"><b>RECEIPT</b><i></i><i></i><i></i><strong>₹ 5,000</strong></div><em>Open tool →</em><div class="cap"><h2>Receipt generator</h2><p>Create a clean payment receipt and save it as a PDF.</p></div></div></a>
 <a href="removebg.html" class="card"><div class="pre"><div class="big">PNG</div><em>Open tool →</em><div class="cap"><h2>Background remover</h2><p>Cut out the background of an image and save it as a PNG.</p></div></div></a>
 </main><script>
-const c=document.querySelector("a.card");
-c.addEventListener("click",e=>{
-  if(e.ctrlKey||e.metaKey||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-  e.preventDefault();c.classList.add("go");setTimeout(()=>location.href=c.href,420);
-});
-addEventListener("pageshow",()=>c.classList.remove("go"));
-const f=c.querySelector(".pre"),gl=document.createElement("i");gl.className="glare";f.append(gl);
-const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const tilt=e=>{
-  if(still)return;
-  const r=f.getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
-  gl.style.background=`radial-gradient(circle at ${x*100}% ${y*100}%,rgba(196,47,230,.5),transparent 60%)`;gl.style.opacity=1;
-};
-const reset=()=>{gl.style.opacity=0};
-c.addEventListener("pointermove",tilt);c.addEventListener("pointerdown",tilt);
-for(const n of ["pointerleave","pointercancel","pointerup"])c.addEventListener(n,reset);
-addEventListener("pageshow",reset);
-c.draggable=false;
-</script><script>
-(async()=>{for(const u of ["/api/content","content.json"]){try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)continue;const d=await r.json();if(d&&d.name){document.getElementById("barName").textContent=d.name;if(d.apps)window.__apps(d.apps);break}}catch(e){}}})();
+(async()=>{for(const u of ["/api/content","content.json"]){try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)continue;const d=await r.json();if(d&&d.name){if(d.apps)window.__apps(d.apps);break}}catch(e){}}})();
 </script>
 <style id="cosmic">
 html{background:#08080a!important}body{background:transparent!important}
@@ -130,5 +111,20 @@ html body .pre:not(#x):not(#y):not(#z):not(#w){background:linear-gradient(to top
 </style>
 <style>
 html body .pre:not(#x):not(#y):not(#z):not(#w){border:0.4px solid #ffffffb3!important;border-radius:18px!important;background-origin:border-box!important}
+</style>
+<style>
+body>div:first-of-type{justify-content:space-between}
+#home{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:99px;font:600 14px Inter,sans-serif;color:#fff;border:1px solid #e56bff66;background:linear-gradient(95deg,#c42fe673,#1d1c20 65%)}
+.why{max-width:420px;margin:-12px auto 4px;text-align:center;color:#b9b9c0;font-size:14px;line-height:1.65}
+/* site theme: purple glow, same as the buttons */
+html{background:radial-gradient(70% 38% at 50% 0,#7b1fa266,transparent 100%),radial-gradient(60% 40% at 100% 100%,#c42fe633,transparent 100%),#08080a!important;min-height:100%}
+h1 em{background:linear-gradient(95deg,#f0a6ff,#c42fe6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent!important}
+.why{margin-bottom:26px}
+html body .card .pre:not(#x):not(#y):not(#z):not(#w){border:1px solid transparent!important;background:linear-gradient(to top,#000 0,#1b0a28 50%,#4a1566 100%) padding-box,linear-gradient(150deg,#e56bff,#c42fe633 40%,#ffffff14 65%,#e56bffaa) border-box!important}
+</style>
+<style>
+.card{transition:transform .18s ease,opacity .18s ease!important}
+.card:active{transform:scale(.97);opacity:.85}
+@media (prefers-reduced-motion:reduce){.card{transition:none!important}}
 </style>
 </body></html>

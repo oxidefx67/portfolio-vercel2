@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Receipt generator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#eee;font:15px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 50px}a{color:#eee}h1{margin:18px 0 4px}
+.box{border:1px solid #333;border-radius:18px;background:#101012;padding:16px;margin:16px 0}
+label{display:block;font-size:12px;color:#aaa;margin-top:10px}
+input,select,textarea,button{width:100%;padding:11px;border-radius:10px;border:1px solid #333;background:#18181b;color:#fff;font:inherit}
+.item{display:grid;grid-template-columns:1fr 60px 90px 40px;gap:6px;margin-top:6px}
+button{margin-top:12px;cursor:pointer;border-radius:99px}.item button{margin:0;padding:0}#dl{background:#fff;color:#000;font-weight:600}
+#paper{background:#fff;color:#111;border-radius:12px;padding:22px}#paper h2{margin:0;letter-spacing:.15em}
+#paper p{margin:2px 0;white-space:pre-line;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;margin:16px 0}th,td{text-align:right;padding:7px 3px;border-bottom:1px solid #ddd}
+th:first-child,td:first-child{text-align:left;overflow-wrap:anywhere}.tot{text-align:right;font-size:19px;font-weight:700}
+@media print{body{background:#fff}main{padding:0;max-width:none}main>:not(#paper){display:none}#paper{padding:0}}
+</style></head><body><main>
+<a href="tools.html">← All tools</a>
+<h1>Receipt generator</h1>
+<div class="box">
+  <label>Your name / business<input id="from"></label>
+  <label>Client name<input id="to"></label>
+  <label>Receipt number<input id="no" value="001"></label>
+  <label>Date<input id="date" type="date"></label>
+  <label>Currency<select id="cur"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option></select></label>
+  <label>Items (description, quantity, price)</label><div id="items"></div>
+  <button type="button" id="add">+ Add item</button>
+  <label>Paid by<select id="pay"><option>UPI</option><option>Bank transfer</option><option>Cash</option><option>Card</option><option>PayPal</option></select></label>
+  <label>Note<textarea id="note" rows="2">Thank you for your business.</textarea></label>
+</div>
+<div id="paper">
+  <h2>RECEIPT</h2><p id="meta"></p><p id="parties"></p>
+  <table><thead><tr><th>Description</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody id="rows"></tbody></table>
+  <p class="tot" id="total"></p><p id="foot"></p>
+</div>
+<button type="button" id="dl">Save as PDF</button>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function render(){
+  const money=n=>new Intl.NumberFormat("en-IN",{style:"currency",currency:$("cur").value}).format(n);
+  let sum=0;$("rows").textContent="";
+  for(const row of $("items").children){
+    const [d,q,p]=row.querySelectorAll("input"),amt=(+q.value||0)*(+p.value||0);
+    if(!d.value&&!amt)continue;sum+=amt;
+    const tr=$("rows").insertRow();
+    for(const v of [d.value,q.value,money(+p.value||0),money(amt)])tr.insertCell().textContent=v;
+  }
+  $("meta").textContent=`No. ${$("no").value}\nDate: ${$("date").value.split("-").reverse().join("/")}`;
+  $("parties").textContent=`\nFrom: ${$("from").value}\nReceived from: ${$("to").value}`;
+  $("total").textContent="Total paid: "+money(sum);
+  $("foot").textContent=`Payment method: ${$("pay").value}\n\n${$("note").value}`;
+}
+function addItem(){
+  const d=document.createElement("div");d.className="item";
+  d.innerHTML='<input aria-label="Description" placeholder="Video edit"><input aria-label="Quantity" type="number" min="0" value="1"><input aria-label="Price" type="number" min="0" placeholder="Price"><button type="button" aria-label="Remove item">×</button>';
+  d.querySelector("button").onclick=()=>{d.remove();render()};
+  $("items").append(d);
+}
+const t=new Date();$("date").value=new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$("add").onclick=()=>{addItem();render()};
+$("dl").onclick=()=>print();
+document.addEventListener("input",render);
+addItem();render();
+</script></body></html>

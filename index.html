@@ -550,7 +550,13 @@ nav #navCta.btn,nav #navCta.btn:hover{background:#fff!important;background-blend
 
 <header id="home">
   <div class="tools"><span><i>Pr</i>Premiere Pro</span><span><i>Ae</i>After Effects</span><span><i>Ps</i>Photoshop</span></div>
-  <div class="stage"><div class="fls" id="fls"></div><h1 id="title"></h1></div>
+  <div class="stage"><div class="fls" id="fls"></div><div id="avail" hidden><i></i><span></span></div>
+<style>
+#avail{display:table;margin:0 auto 18px;padding:9px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#d6d6d6;font:500 11px/1.5 ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase}
+#avail[hidden]{display:none}
+#avail i{display:inline-block;width:7px;height:7px;margin-right:10px;border-radius:50%;background:#35d07f;box-shadow:0 0 10px #35d07f}
+</style>
+<h1 id="title"></h1></div>
   <p class="sub" id="sub"></p>
   <div class="btns"><a class="btn dark" href="#contact" id="ctaA"></a><a class="btn light" href="#work" id="ctaB"></a></div>
 </header>
@@ -585,7 +591,7 @@ nav #navCta.btn,nav #navCta.btn:hover{background:#fff!important;background-blend
 <script>
 /* ===== DEFAULT CONTENT (the Admin panel edits all of this) ===== */
 const DEF={
-  name:"Your Name",logo:"logo.png",heroVideo:"hero.mp4",
+  name:"Your Name",availOn:"on",availText:"Available for new projects",logo:"logo.png",heroVideo:"hero.mp4",
   title:"Your Name",
   sub:"I’m a freelance video editor creating engaging, story-driven videos for creators and brands.",
   ctaA:"Start a project",ctaB:"See the work",navCta:"Let’s talk",
@@ -627,6 +633,7 @@ function count(el,txt){
 function render(){
   document.title=C.name+" | Video Editor";applyColors();
   T("#navName","name");T("#navCta","navCta");T("#title","title");T("#sub","sub");T("#ctaA","ctaA");T("#ctaB","ctaB");
+  $("#avail").hidden=C.availOn==="off";$("#avail span").textContent=C.availText;
   $("#foot").textContent="© "+new Date().getFullYear()+" "+C.name;
   const slot=$("#logoSlot");slot.innerHTML='<span class="fb">'+esc(C.name.charAt(0))+"</span>";
   const im=new Image();im.alt="";im.src=C.logo;const sh=shp();im.className="lg "+sh;slot.className=sh;im.onload=()=>{slot.innerHTML="";slot.appendChild(im)};
@@ -806,7 +813,7 @@ function row(k,i,o){if(k==="shorts"||k==="long")return vrow(k,i,o);return `<div 
   const u=(UPLOAD[k]||{})[f];
   return `<div class="f">${u&&u.startsWith("image")&&o[f]?`<img class="pv" alt="" src="${esc(o[f])}">`:""}<input data-f="${f}" placeholder="${f==="src"&&u?"Paste a YouTube link, or tap Upload":(k==="channels"&&CHPH[f])||f}" value="${esc(f==="src"&&o.type==="youtube"?"https://youtu.be/"+o.src:o[f])}">${u?`<button class="btn light sm" data-up="${u}">Upload</button>`:""}</div>`}).join("")+(k==="channels"?`<small class="vst">${esc(chStatus(o))}</small>`:"")+`<button class="btn light sm" data-del>Remove</button></div>`}
 function openAdmin(){
-  $("#panel").innerHTML=`<h3>Site manager</h3><p class="n">Change anything, then press Save to website. It goes live for everyone with no GitHub step. Empty lists hide their section.</p><h4>Basics</h4>`+
+  $("#panel").innerHTML=`<h3>Site manager</h3><p class="n">Change anything, then press Save to website. It goes live for everyone with no GitHub step. Empty lists hide their section.</p><h4>Availability badge</h4><div class="lb"><span>Show badge</span><select data-t="availOn"><option value="on">On</option><option value="off"${C.availOn==="off"?" selected":""}>Off</option></select></div><div class="lb"><span>Badge text</span><div class="f"><input data-t="availText" value="${esc(C.availText)}"></div></div><h4>Basics</h4>`+
     TEXT.map(t=>t[2]==="shape"?shapeSel(t):t[2]==="color"?colorSel(t):`<div class="lb"><span>${t[1]}</span><div class="f"><input data-t="${t[0]}" value="${esc(C[t[0]])}">${t[2]?`<button class="btn light sm" data-up="${t[2]}/*">Upload</button>`:""}</div></div>`).join("")+
     Object.keys(LISTS).map(k=>`<h4>${LISTS[k][0]}</h4><p class="n">${LISTS[k][1]}</p>${C[k].map((o,i)=>row(k,i,o)).join("")}<button class="btn light sm" data-add="${k}" style="margin-top:8px">+ Add</button>`).join("")+
     `<div class="row sticky"><button class="btn dark sm" data-save>Save to website</button><button class="btn light sm" data-dl>Download backup</button><button class="btn light sm" data-close>Close</button></div>`;
@@ -929,40 +936,5 @@ init();
 </script>
 <script>
 (function(){const h=document.getElementById("title");function f(){if(h.querySelector("em"))return;const w=h.textContent.trim().split(/\s+/);if(w.length<2)return;const e=document.createElement("em");e.textContent=w.pop();h.textContent=w.join(" ")+" ";h.append(e)}new MutationObserver(f).observe(h,{childList:true});f()})();
-</script>
-<style>
-/* ===== BACKGROUND: rotating sphere of your own videos ===== */
-body{background:transparent!important}
-#orb{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;perspective:1400px;opacity:.45}
-#orb .spin{position:absolute;left:50%;top:50%;transform-style:preserve-3d;animation:orbSpin 90s linear infinite}
-#orb .tile{position:absolute;border-radius:10px;overflow:hidden;background:#1c1c1e;border:1px solid rgba(255,255,255,.14)}
-#orb .tile>*{width:100%;height:100%;object-fit:cover;display:block}
-@keyframes orbSpin{from{transform:rotateX(-10deg) rotateY(0)}to{transform:rotateX(-10deg) rotateY(360deg)}}
-@media (prefers-reduced-motion:reduce){#orb .spin{animation:none}}
-</style>
-<script>
-(function(){
-  const orb=document.createElement("div");orb.id="orb";orb.setAttribute("aria-hidden","true");document.body.prepend(orb);
-  let timer,last="";
-  function draw(){
-    const list=[...C.long.map(v=>({v,wide:true})),...C.shorts.map(v=>({v,wide:false}))];
-    const small=innerWidth<700,N=small?24:36,R=small?Math.max(innerWidth*.62,240):Math.min(innerWidth*.34,520),base=small?58:92;
-    const key=JSON.stringify([list,small,Math.round(R)]);if(key===last||!list.length)return;last=key;
-    const spin=document.createElement("div");spin.className="spin";let playing=small?3:6;
-    for(let i=0;i<N;i++){
-      const {v,wide}=list[i%list.length],info=vinfo(v),t=document.createElement("div");
-      const y=1-(i+.5)/N*2,lat=Math.asin(y*.92)*180/Math.PI,lon=(i*137.508)%360;
-      const w=wide?base*1.6:base*.8,h=wide?base*.9:base*1.42;
-      t.className="tile";t.style.cssText=`width:${w}px;height:${h}px;left:${-w/2}px;top:${-h/2}px;transform:rotateY(${lon}deg) rotateX(${lat}deg) translateZ(${R}px)`;
-      if(info.thumb){const m=new Image();m.alt="";m.onerror=()=>m.remove();m.src=info.thumb;t.append(m)}
-      else if(info.file&&info.url){const m=document.createElement("video");m.muted=m.loop=m.playsInline=true;m.preload="metadata";m.onerror=()=>m.remove();m.src=info.url+"#t=0.5";if(playing>0){playing--;m.autoplay=true}t.append(m)}
-      spin.append(t);
-    }
-    orb.replaceChildren(spin);
-  }
-  const later=()=>{clearTimeout(timer);timer=setTimeout(draw,250)};
-  for(const id of ["gridShort","gridLong"]){const g=document.getElementById(id);if(g)new MutationObserver(later).observe(g,{childList:true})}
-  addEventListener("resize",later);later();
-})();
 </script>
 </body></html>

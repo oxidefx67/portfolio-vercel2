@@ -545,6 +545,51 @@ nav #navCta.btn,nav #navCta.btn:hover{background:#fff!important;background-blend
   <div class="links"><a href="#work">Work</a><a href="#results">Results</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a></div>
   <a class="btn dark sm" href="#contact" id="navCta"></a>
 </nav>
+<style>
+.ab{flex:none;width:40px;height:40px;padding:0;margin:0 8px 0 auto;border-radius:12px;border:1px solid #ffffff30;background:#ffffff12;color:#fff;cursor:pointer;display:grid;place-items:center}
+.ap{position:fixed;top:72px;right:14px;z-index:999;width:min(320px,calc(100vw - 28px));display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;padding:20px 12px;border-radius:26px;border:1px solid #ffffff40;background:#141416f2;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 24px 60px #000c}
+.ap[hidden]{display:none}.ap a{display:grid;justify-items:center;gap:8px;color:#ccc;text-decoration:none;font:13px Inter,system-ui,sans-serif;text-align:center;overflow-wrap:anywhere}
+.ap a>span{width:58px;height:58px;border-radius:15px;overflow:hidden;display:grid;place-items:center;border:1px solid #ffffff40;background:linear-gradient(150deg,#3a3a3f,#0e0e10);color:#fff;font-size:24px}
+.ap{background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,255,255,var(--g,0)),transparent 55%),rgba(255,255,255,.07);border-color:#ffffff38;-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:inset 0 1px 1px #ffffff70,inset 0 -1px 1px #ffffff25,0 18px 45px #0009}
+.ap a>span{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 1px #ffffff66}
+.ap img{width:100%;height:100%;object-fit:cover}
+.ab{width:36px;height:36px;border-radius:12px}
+.ab svg{width:17px;height:17px}
+.ap{transform-origin:85% top}
+.ap:not([hidden]){animation:apIn .6s cubic-bezier(.3,1.7,.5,1) both;box-shadow:0 24px 60px #000c}
+.ap:not([hidden]) a{animation:apItem .55s cubic-bezier(.3,1.8,.5,1) .1s both}
+.ap:not([hidden]) a:nth-child(2){animation-delay:.16s}.ap:not([hidden]) a:nth-child(n+3){animation-delay:.22s}
+.ap a>span{transition:box-shadow .2s,transform .2s}.ap a:active>span{transform:scale(1.08)}
+@keyframes apIn{from{opacity:0;transform:scale(.4,.25)}}
+@keyframes apItem{from{opacity:0;transform:scale(.3)}}
+@media (prefers-reduced-motion:reduce){.ap:not([hidden]),.ap:not([hidden]) a{animation:none}}
+</style>
+<script>
+(function(){
+  const btn=document.createElement("button"),panel=document.createElement("div");
+  btn.type="button";btn.className="ab";btn.setAttribute("aria-label","Apps");btn.setAttribute("aria-expanded","false");
+  btn.innerHTML='<svg width="20" height="20" viewBox="0 0 18 18" fill="currentColor">'+[3,9,15].map(y=>[3,9,15].map(x=>`<circle cx="${x}" cy="${y}" r="1.8"/>`).join("")).join("")+'</svg>';
+  panel.className="ap";panel.hidden=true;document.body.append(panel);
+  const slot=document.querySelector("#navCta")||document.querySelector("#barEnd");slot.before(btn);
+  const show=o=>{panel.hidden=!o;btn.setAttribute("aria-expanded",o)};
+  btn.onclick=()=>show(panel.hidden);
+  document.addEventListener("click",e=>{if(!btn.contains(e.target)&&!panel.contains(e.target))show(false)});
+  addEventListener("keydown",e=>{if(e.key==="Escape")show(false)});
+  const ICON={"index.html":"⌂","tools.html":"⚒"};
+  const glow=e=>{const r=panel.getBoundingClientRect();panel.style.setProperty("--x",e.clientX-r.left+"px");panel.style.setProperty("--y",e.clientY-r.top+"px")};
+  panel.addEventListener("pointerdown",e=>{glow(e);panel.style.setProperty("--g",".18")});panel.addEventListener("pointermove",e=>{glow(e);panel.style.setProperty("--g",".18")});
+  for(const n of ["pointerup","pointerleave","pointercancel"])panel.addEventListener(n,()=>panel.style.setProperty("--g","0"));
+  panel.addEventListener("click",e=>{const a=e.target.closest("a");if(!a||e.ctrlKey||e.metaKey)return;e.preventDefault();setTimeout(()=>{show(false);location.href=a.href},250)});
+  window.__apps=list=>{
+    panel.replaceChildren(...(list||[]).filter(a=>a.name||a.logo).map(a=>{
+      const el=document.createElement("a"),tile=document.createElement("span"),url=(a.url||"").trim();
+      el.href=/^(javascript|data):/i.test(url)||!url?"#":url;
+      if(a.logo){const i=new Image();i.src=a.logo;i.alt="";tile.append(i)}else tile.textContent=ICON[url]||(a.name||"?")[0];
+      el.append(tile,a.name||"");return el}));
+  };
+  window.__apps([{name:"Home",url:"index.html"},{name:"Tools",url:"tools.html"}]);
+})();
+</script>
 
 
 
@@ -588,6 +633,8 @@ nav #navCta.btn,nav #navCta.btn:hover{background:#fff!important;background-blend
   </div></div>
   <div class="chan" id="chan"></div>
 <style>
+#contact .cc,#contact .cc *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#contact .cc img{-webkit-user-drag:none}
 #contact .ccw{container-type:inline-size;width:min(100%,520px);margin:24px auto}
 #contact .cc{position:relative;box-sizing:border-box;width:100%;aspect-ratio:1.586;padding:4.5cqw 5cqw;display:flex;flex-direction:column;justify-content:space-between;color:#fff;text-align:left;border-radius:4cqw;overflow:hidden;border:1px solid rgba(255,255,255,.22);
   background:radial-gradient(70% 100% at 100% 0,rgba(64,200,190,.28),transparent 60%),radial-gradient(60% 90% at 0 100%,rgba(30,200,110,.22),transparent 60%),linear-gradient(135deg,#1b1d20,#08090a 60%,#14171a);box-shadow:0 24px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.28)}
@@ -611,7 +658,7 @@ nav #navCta.btn,nav #navCta.btn:hover{background:#fff!important;background-blend
 <script>
 /* ===== DEFAULT CONTENT (the Admin panel edits all of this) ===== */
 const DEF={
-  name:"Your Name",availOn:"on",availText:"Available for new projects",logo:"logo.png",heroVideo:"hero.mp4",
+  name:"Your Name",availOn:"on",apps:[{name:"Home",logo:"",url:"index.html"},{name:"Tools",logo:"",url:"tools.html"}],availText:"Available for new projects",logo:"logo.png",heroVideo:"hero.mp4",
   title:"Your Name",
   sub:"I’m a freelance video editor creating engaging, story-driven videos for creators and brands.",
   ctaA:"Start a project",ctaB:"See the work",navCta:"Let’s talk",
@@ -653,7 +700,7 @@ function count(el,txt){
 function render(){
   document.title=C.name+" | Video Editor";applyColors();
   T("#navName","name");T("#navCta","navCta");T("#title","title");T("#sub","sub");T("#ctaA","ctaA");T("#ctaB","ctaB");
-  const off=C.availOn==="off";$("#avail").hidden=false;$("#avail").classList.toggle("off",off);$("#avail span").textContent=off?"Currently not open for work":C.availText;
+  window.__apps&&window.__apps(C.apps);const off=C.availOn==="off";$("#avail").hidden=false;$("#avail").classList.toggle("off",off);$("#avail span").textContent=off?"Currently not open for work":C.availText;
   $("#ccName").textContent=C.name;
   $("#foot").textContent="© "+new Date().getFullYear()+" "+C.name;
   const slot=$("#logoSlot");slot.innerHTML='<span class="fb">'+esc(C.name.charAt(0))+"</span>";
@@ -817,6 +864,7 @@ if(!reduce){
 let PW="";
 const TEXT=[["name","Your name"],["logo","Logo","image"],["logoShape","Logo shape","shape"],["heroVideo","Top video (4:3, always plays)","video"],["title","Main headline"],["nameColor","Name color (headline)","color"],["accentColor","Stats & tools color (Pr/Ae/Ps, views, CTR)","color"],["sub","Intro text"],["ctaA","Button 1 text"],["ctaB","Button 2 text"],["navCta","Top bar button text"],["chTitle","Channels title"],["chSub","Channels text"],["workTitle","Work title"],["workSub","Work text"],["resTitle","Results title"],["resSub","Results text"],["rvTitle","Reviews title"],["rvSub","Reviews text"],["ratingValue","Average rating number"],["ratingClients","Happy clients number"],["cTitle","Contact title"],["cSub","Contact text"],["cLabel","Contact button text"],["cLink","Contact button link"],["email","Email"],["instagram","Instagram link"]];
 const LISTS={
+  apps:["Top bar apps (9 dots)","Upload a logo, type a name and the page link, e.g. tools.html",["name","url","logo"]],
   floaters:["Floating numbers (max 4)","Big number + label, e.g. 731.5K+ and Total views. The box labelled “Avg CTR” is calculated automatically from your videos’ CTR.",["value","label"]],
   shorts:["Short videos","Upload a video file, or paste a link (YouTube, Instagram, TikTok, Facebook, Vimeo, Google Drive, Loom…). Add each video’s CTR % and the Avg CTR box updates by itself.",["title","type","src","ctr"]],
   long:["Long videos","Same as short videos",["title","type","src","ctr"]],
@@ -825,7 +873,7 @@ const LISTS={
   reviews:["Reviews","Photo is optional",["quote","name","role","img"]],
   about:["About / details","",["label","value"]]
 };
-const UPLOAD={shorts:{src:"video/*"},long:{src:"video/*"},channels:{img:"image/*"},reviews:{img:"image/*"}};
+const UPLOAD={apps:{logo:"image/*"},shorts:{src:"video/*"},long:{src:"video/*"},channels:{img:"image/*"},reviews:{img:"image/*"}};
 const refresh=()=>{render();setTab(tab,false)};
 const ytId=s=>{s=String(s||"").trim();const m=s.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);if(m)return m[1];return /^[\w-]{11}$/.test(s)?s:""};
 const shapeSel=t=>`<div class="lb"><span>${t[1]}</span><select data-t="${t[0]}">${[["auto","Keep my logo’s own shape (round stays round)"],["round","Crop to a circle"],["rounded","Rounded square"]].map(o=>`<option value="${o[0]}"${shp()===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></div>`;
@@ -977,4 +1025,58 @@ init();
   c.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")setTimeout(reset,250)});
 })();
 </script>
+<style id="cosmic">
+:root{--bg:#07050d!important;--accC:#b9a2ff!important}
+html{background:#07050d!important}body{background:transparent!important}
+html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(1px 1px at 20px 30px,#fff9,transparent) 0 0/130px 170px,radial-gradient(1.5px 1.5px at 90px 110px,#cbb8ff99,transparent) 0 0/210px 230px,
+ radial-gradient(80% 50% at 100% 0,#36255ce6,transparent),radial-gradient(90% 55% at 0 55%,#36255c99,transparent),radial-gradient(90% 50% at 90% 100%,#4a327a88,transparent),#07050d}
+.glass,.box,.ap,#admin #panel{background-color:rgba(54,37,92,.34)!important;border-color:#b9a2ff3d!important}
+#admin #panel{background-color:#23212c!important}
+nav,nav.glass{background:#23212ce6!important}
+.btn.dark,.ab{background:rgba(54,37,92,.6)!important;border-color:#b9a2ff66!important;color:#fff!important}
+#contact .cc{background:radial-gradient(90% 100% at 100% 0,#7a5cc466,transparent 60%),linear-gradient(135deg,#36255c,#23212c 70%)!important;border-color:#b9a2ff55!important}
+#title em,h1 em{color:#b9a2ff!important;-webkit-text-fill-color:#b9a2ff!important}
+.pre{background:radial-gradient(#ffffff30 1px,transparent 1.5px) 0 0/20px 20px,radial-gradient(90% 100% at 50% 100%,#36255c,#23212c 75%)!important;border-color:#b9a2ff44!important}
+main input,main select,main textarea,main button{background:#23212c;border-color:#b9a2ff44}
+.modes button.on,#dl{background:#b9a2ff!important;color:#07050d!important}
+.pro #paper{border-top-color:#36255c!important}.pro th{background:#36255c!important}
+@media print{html{background:#fff!important}html::before{display:none}}
+.fls .fl{background:linear-gradient(135deg,#36255ccc,#23212ccc)!important;border-color:#b9a2ff55!important}
+.banner video{background:linear-gradient(135deg,#36255c,#23212c)!important}
+#navCta,.btn#navCta{background:#b9a2ff!important;color:#07050d!important}
+html body h1,html body h2,html body h2 *,html body #title{background:linear-gradient(100deg,#fff 15%,#c9b3ff 50%,#8f5cff)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:#c9b3ff!important;text-shadow:none!important}
+html body #title em,html body h1 em{-webkit-text-fill-color:#b794ff!important;color:#b794ff!important}
+html body .cap h2{background:none!important;-webkit-text-fill-color:#fff!important;color:#fff!important}
+html body .sub,html body header p,html body .card p,html body footer,html body label{color:#c3b6e6!important}
+html body nav a#navCta:not(#a):not(#b):not(#c),html body .btn.dark:not(#a):not(#b),html body #dl{background:#5b36b0!important;color:#fff!important;-webkit-text-fill-color:#fff;border:1px solid #ffffff29!important;}
+html body .btn.light{background:#140d26!important;color:#d9ccff!important;border:1px solid #8f5cff!important;}
+html body .fls .fl b,html body .rate b{color:#fff!important;-webkit-text-fill-color:#fff!important;}
+html body .fls .fl,html body .glass:not(nav):not(.btn),html body .pre{border-color:#8f5cff88!important;}
+html body nav:not(#a):not(#b):not(#c){border:1px solid #c8b4ff33!important;background:#1a112eb3!important;}
+html body #avail{border-color:#8f5cff99!important;color:#e4dbff!important;box-shadow:0 0 16px #6a35e066}
+/* flat: thin stroke, blur, no glow or shine */
+html body *:not(#x):not(#y),html body *:not(#x):not(#y)::before,html body *:not(#x):not(#y)::after{box-shadow:none!important;text-shadow:none!important}
+html body #title:not(#x):not(#y){filter:none!important}
+html body :is(.glass,.btn,.btn.sm,.ab,nav,.fl,.pre,.box,.ap,#avail,.rv,.about):not(#x):not(#y)::before,html body :is(.glass,.btn,.btn.sm,.ab,nav,.fl,.box,#avail,.rv):not(#x):not(#y)::after{display:none!important}
+html body :is(nav,.btn,.ab,.glass,.fl,.pre,.box,#avail,.ap,.banner video):not(#x):not(#y){border:1px solid rgba(200,180,255,.2)!important;border-image:none!important;outline:0}
+html body :is(nav,.ab,.glass,.fl,.box,#avail,.ap):not(#x):not(#y){background:rgba(70,48,120,.28)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5)!important;backdrop-filter:blur(18px) saturate(1.5)!important}
+html body .btn:not(#x):not(#y),html body #dl:not(#x){background:#5b36b0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid rgba(255,255,255,.16)!important}
+html body .btn.light:not(#x):not(#y){background:rgba(70,48,120,.28)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html body #contact .cc:not(#x):not(#y){background:#36255c!important;border:1px solid rgba(255,255,255,.12)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .contact.glass:not(#x):not(#y):not(:has(a)):empty{display:none}
+/* plain cards, and lighter effects for smooth motion */
+html body section .glass:not(#x):not(#y):not(#z){background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body *:not(nav):not(.ap):not(#x):not(#y):not(#z){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body nav:not(#x):not(#y):not(#z){-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}
+html body::after{display:none!important}
+/* plain numbers, boxed reviews, flat video tabs */
+html body #resList .res:not(#x):not(#y):not(#z):not(#w),html body #reviews .rate>div:not(#x):not(#y):not(#z):not(#w){background:none!important;border:0!important;box-shadow:none!important}
+html body #reviews #rvMain:not(#x):not(#y):not(#z):not(#w){background:rgba(70,48,120,.28)!important;border:1px solid rgba(200,180,255,.2)!important}
+html body #tabs:not(#x):not(#y):not(#z):not(#w){background:none!important;border:1px solid rgba(200,180,255,.2)!important;box-shadow:none!important}
+html body #tabs .ind:not(#x):not(#y):not(#z):not(#w){background:#5b36b0!important;border:0!important;box-shadow:none!important}
+html body #tabs:not(#x):not(#y):not(#z):not(#w)::before,html body #tabs:not(#x):not(#y):not(#z):not(#w)::after,html body #tabs .ind:not(#x):not(#y):not(#z):not(#w)::before,html body #tabs .ind:not(#x):not(#y):not(#z):not(#w)::after,html body #resList .res:not(#x):not(#y):not(#z):not(#w)::before,html body #resList .res:not(#x):not(#y):not(#z):not(#w)::after,html body #reviews .rate>div:not(#x):not(#y):not(#z):not(#w)::before,html body #reviews .rate>div:not(#x):not(#y):not(#z):not(#w)::after{display:none!important}
+html body #work .thumb:not(#x):not(#y):not(#z):not(#w){border:1px solid rgba(200,180,255,.15)!important;box-shadow:none!important;background:#120c22!important}
+html body #work .thumb:not(#x):not(#y):not(#z):not(#w)::before,html body #work .thumb:not(#x):not(#y):not(#z):not(#w)::after,html body #work .card:not(#x):not(#y):not(#z):not(#w)::before,html body #work .card:not(#x):not(#y):not(#z):not(#w)::after{display:none!important}
+</style>
 </body></html>

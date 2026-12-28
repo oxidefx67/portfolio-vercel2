@@ -6,10 +6,8 @@
 *{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font:15px/1.5 system-ui,sans-serif}
 main{max-width:520px;margin:0 auto;padding:18px 18px 50px}a{color:inherit;text-decoration:none}
 h1{text-align:center;letter-spacing:.2em}.top{display:block;background:#fff;color:#000;border-radius:18px;padding:15px;text-align:center;font-weight:600}
-.card{display:block;margin-top:30px}
-.pre{position:relative;aspect-ratio:16/10;border-radius:18px;border:1px solid #333;overflow:hidden;display:grid;place-items:center;
+.card{display:block}
  background:radial-gradient(#ffffff30 1px,transparent 1.5px) 0 0/20px 20px,radial-gradient(90% 100% at 50% 100%,#12533f,#08090a 75%)}
-.pre em{position:absolute;right:10px;bottom:10px;font-style:normal;font-size:12px;background:#000c;border:1px solid #444;border-radius:99px;padding:4px 12px}
 .big{font-size:44px;font-weight:700;letter-spacing:.05em}
 .slip{width:44%;background:#fff;color:#111;border-radius:8px;padding:14px;transform:rotate(-4deg);box-shadow:0 14px 30px #000a}
 .slip i{display:block;height:5px;margin:9px 0;background:#ddd;border-radius:9px}.slip strong{display:block;text-align:right}
@@ -17,15 +15,9 @@ h2{margin:14px 0 2px;text-transform:uppercase;font-size:20px}p{margin:0;color:#a
 body{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}h1,h2{font-weight:500;letter-spacing:-.045em}h1 em{font-family:"Instrument Serif",serif;font-weight:400;color:#9a9a9a;font-size:1.08em}
 h1{letter-spacing:-.045em;font-size:44px}
 *{-webkit-tap-highlight-color:transparent}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-.pre{aspect-ratio:4/5}.pre .slip{width:52%;margin-bottom:30%}
-.cap{position:absolute;left:0;right:0;bottom:0;padding:50px 18px 18px;background:linear-gradient(transparent,#000e 45%)}.cap h2{margin:0 0 4px}.cap p{color:#ccc}
-.pre em{top:12px;bottom:auto;right:12px}
 .card{margin-top:24px;transition:transform .45s cubic-bezier(.5,-.4,.2,1),opacity .4s ease .1s}
 .card.go{transform:translateY(-40px) scale(1.35);opacity:0}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
-.pre{aspect-ratio:1.586;container-type:inline-size;transition:box-shadow .3s,border-color .3s}
-.pre .slip{width:36%;margin:0 0 22%;padding:2.5cqw 3cqw;font-size:3.2cqw}.pre .slip i{height:1.2cqw;margin:1.8cqw 0}
-.cap{padding:30px 16px 12px}.cap h2{font-size:17px;margin:0}.cap p{font-size:12px}
 .glare{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s}
 a.card{touch-action:pan-y}
 </style></head><body><nav id="bar"><a class="brand" href="index.html"><span id="logoSlot">Y</span><span id="navName">Your Name</span></a><div class="links"><a href="index.html#work">Work</a><a href="index.html#results">Results</a><a href="index.html#reviews">Reviews</a><a href="index.html#contact">Contact</a></div><a href="index.html#contact" id="navCta">Let’s talk</a></nav>
@@ -77,10 +69,10 @@ a.card{touch-action:pan-y}
 <main>
 <h1>Editing <em>tools</em></h1>
 <p class="why">Editing is more than the timeline. I added these to handle the small jobs around every project, like billing a client or cutting out a subject for a thumbnail, in one place and for free.</p>
-<a href="receipt.html" class="card"><div class="pre"><div class="slip"><b>RECEIPT</b><i></i><i></i><i></i><strong>₹ 5,000</strong></div><em>Open tool →</em><div class="cap"><h2>Receipt generator</h2><p>Create a clean payment receipt and save it as a PDF.</p></div></div></a>
-<a href="removebg.html" class="card"><div class="pre"><div class="big">PNG</div><em>Open tool →</em><div class="cap"><h2>Background remover</h2><p>Cut out the background of an image and save it as a PNG.</p></div></div></a>
+<a href="receipt.html" class="card"><div class="shot"><div class="slip"><b>RECEIPT</b><i></i><i></i><i></i><strong>₹ 5,000</strong></div></div><div class="cap"><h2>Receipt generator</h2><p>Create a clean payment receipt and save it as a PDF.</p></div></a>
+<a href="removebg.html" class="card"><div class="shot"><div class="big">PNG</div></div><div class="cap"><h2>Background remover</h2><p>Cut out the background of an image and save it as a PNG.</p></div></a>
 </main><script>
-(async()=>{for(const u of ["/api/content","content.json"]){try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)continue;const d=await r.json();if(d&&d.name){document.getElementById("navName").textContent=d.name;if(d.navCta)document.getElementById("navCta").textContent=d.navCta;const sl=document.getElementById("logoSlot");sl.textContent=d.name.charAt(0);if(d.logo){const im=new Image();im.alt="";im.onload=()=>sl.replaceChildren(im);im.src=d.logo}if(d.apps)window.__apps(d.apps);break}}catch(e){}}})();
+(async()=>{for(const u of ["/api/content","content.json"]){try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)continue;const d=await r.json();if(d&&d.name){document.getElementById("navName").textContent=d.name;if(d.navCta)document.getElementById("navCta").textContent=d.navCta;const sl=document.getElementById("logoSlot");sl.textContent=d.name.charAt(0);if(d.logo){const im=new Image();im.alt="";im.onload=()=>sl.replaceChildren(im);im.src=d.logo}if(d.apps)window.__apps(d.apps);if(/^#[0-9a-f]{6}$/i.test(d.toolsBg))document.documentElement.style.setProperty("--toolbg",d.toolsBg);break}}catch(e){}}})();
 </script>
 <style id="cosmic">
 html{background:#08080a!important}body{background:transparent!important}
@@ -107,12 +99,6 @@ html body nav:not(#x):not(#y):not(#z):not(#w),html body .ab:not(#x):not(#y):not(
 html body nav:not(#x):not(#y):not(#z):not(#w)::before,html body .ab:not(#x):not(#y):not(#z):not(#w)::before,html body .ab:not(#x):not(#y):not(#z):not(#w)::after,html body #avail:not(#x):not(#y):not(#z):not(#w)::before{display:none!important}
 </style>
 <style>
-html body .pre:not(#x):not(#y):not(#z):not(#w){background:linear-gradient(to top,#000 0,#2a0840 45%,#7b1fa2 100%)!important}
-</style>
-<style>
-html body .pre:not(#x):not(#y):not(#z):not(#w){border:0.4px solid #ffffffb3!important;border-radius:18px!important;background-origin:border-box!important}
-</style>
-<style>
 body>div:first-of-type{justify-content:space-between}
 #home{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:99px;font:600 14px Inter,sans-serif;color:#fff;border:1px solid #e56bff66;background:linear-gradient(95deg,#c42fe673,#1d1c20 65%)}
 .why{max-width:420px;margin:-12px auto 4px;text-align:center;color:#b9b9c0;font-size:14px;line-height:1.65}
@@ -120,7 +106,6 @@ body>div:first-of-type{justify-content:space-between}
 html{background:radial-gradient(70% 38% at 50% 0,#7b1fa266,transparent 100%),radial-gradient(60% 40% at 100% 100%,#c42fe633,transparent 100%),#08080a!important;min-height:100%}
 h1 em{background:linear-gradient(95deg,#f0a6ff,#c42fe6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent!important}
 .why{margin-bottom:26px}
-html body .card .pre:not(#x):not(#y):not(#z):not(#w){border:1px solid transparent!important;background:linear-gradient(to top,#000 0,#1b0a28 50%,#4a1566 100%) padding-box,linear-gradient(150deg,#e56bff,#c42fe633 40%,#ffffff14 65%,#e56bffaa) border-box!important}
 </style>
 <style>
 .card{transition:transform .18s ease,opacity .18s ease!important}
@@ -143,5 +128,55 @@ html body nav#bar:not(#x):not(#y):not(#z):not(#w){position:sticky;top:12px;z-ind
 html body #bar .ab:not(#x):not(#y):not(#z):not(#w){margin:0 8px 0 0;width:36px;height:36px}
 html body #bar #navCta:not(#x):not(#y):not(#z):not(#w){flex:none;padding:8px 14px;border-radius:999px;font:500 12.8px/19.84px Inter,sans-serif;white-space:nowrap;color:#fff!important;border:1px solid transparent!important;background:radial-gradient(90% 160% at 0 50%,#c42fe673,transparent 62%) padding-box,linear-gradient(180deg,#1d1c20,#111113) padding-box,linear-gradient(95deg,#e56bff,#c42fe659 30%,#ffffff1f 65%,#ffffff8c) border-box!important;box-shadow:inset 8px 0 18px -10px #d946ef,-4px 0 14px -8px #d946ef!important}
 @media (min-width:901px){html body #bar #navCta:not(#x):not(#y):not(#z):not(#w){padding:9px 18px;font-size:13.6px}}
+</style>
+<style id="thumb-cards">
+/* framed thumbnail cards: inset preview, centred title underneath */
+.card{margin-top:22px;padding:10px 10px 0;border-radius:14px;border:1px solid transparent;
+ background:linear-gradient(180deg,#06203c,#10192b) padding-box,linear-gradient(150deg,#ffffffd9,#3fa9d680 30%,#1d4f73 65%,#35c3ee) border-box}
+.shot{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;display:grid;place-items:center;container-type:inline-size;
+ background:radial-gradient(#ffffff1f 1px,transparent 1.5px) 0 0/18px 18px,linear-gradient(135deg,#2c2d31,#17181b)}
+.shot .slip{width:38%;padding:2.5cqw 3cqw;font-size:3.4cqw}.shot .slip i{height:1.2cqw;margin:1.8cqw 0}
+.card h2{display:flex;justify-content:center;align-items:center;gap:6px;margin:0;padding:9px 4px 10px;font:500 14px/1.4 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#d6ecff}
+.card h2 span{color:#48c7f0}
+.card:focus-visible{outline:2px solid #48c7f0;outline-offset:3px}
+</style>
+<style id="thumb-fade">
+.card{padding:10px;background:none;border-color:transparent;position:relative;isolation:isolate}
+.card::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:14px;border:1px solid transparent;opacity:0;transition:opacity .35s ease;
+ background:linear-gradient(180deg,#06203c,#10192b) padding-box,linear-gradient(150deg,#ffffffd9,#3fa9d680 30%,#1d4f73 65%,#35c3ee) border-box}
+.card:hover::before,.card:focus-visible::before,.card.on::before{opacity:1}
+.card:active{opacity:1}
+.shot{aspect-ratio:1.586}
+.shot .slip{width:36%;margin:0 0 22%;font-size:3.2cqw}
+.shot .big{margin-bottom:12%}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:30px 16px 12px;background:linear-gradient(transparent,#000e 45%)}
+.card .cap h2{display:block;margin:0;padding:0;font:500 17px/1.5 Inter,system-ui,sans-serif;letter-spacing:-.045em;text-transform:uppercase;color:#fff}
+.cap p{font-size:12px;color:#ccc}
+</style>
+<script>
+/* let the border finish fading in before the tool opens */
+document.querySelectorAll("a.card").forEach(c=>c.addEventListener("click",e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey)return;
+ e.preventDefault();c.classList.add("on");setTimeout(()=>location.href=c.href,800)}));
+addEventListener("pageshow",()=>document.querySelectorAll(".card.on").forEach(c=>c.classList.remove("on")));
+</script>
+<style id="title-purple">
+.card .cap h2{transition:color .35s ease}
+.card:hover .cap h2,.card:focus-visible .cap h2,.card.on .cap h2{color:#e56bff}
+</style>
+<style id="tool-bg-shine">
+/* colour comes from toolsBg in the site content; the fallback is the current look */
+.shot{background:radial-gradient(#ffffff1f 1px,transparent 1.5px) 0 0/18px 18px,linear-gradient(135deg,var(--toolbg,#2c2d31),#17181b)}
+.shot::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 25%,#e56bff33 40%,#ffffff73 50%,#e56bff33 60%,transparent 75%);transform:translateX(-100%)}
+.card:hover .shot::after,.card.on .shot::after{animation:shine .75s ease-in-out both}
+@keyframes shine{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.card:hover .shot::after,.card.on .shot::after{animation:none}}
+</style>
+<style id="title-below">
+.shot{aspect-ratio:16/9}
+.shot .slip,.shot .big{margin:0}
+.cap{position:static;padding:10px 4px 2px;background:none;text-align:center}
+.card .cap h2{display:flex;justify-content:center;align-items:center;gap:6px;font-size:15px;letter-spacing:-.01em;text-transform:none}
+.card .cap h2 span{color:#48c7f0}
 </style>
 </body></html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video downloader</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08080a;color:#fff;font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:18px 18px 50px}a{color:inherit;text-decoration:none}
+h1{text-align:center;font-weight:500;font-size:40px;letter-spacing:-.045em}h1 em{font-family:"Instrument Serif",serif;font-weight:400;color:#a8a8ad}
+.btn{display:block;width:100%;margin-top:12px;padding:14px;border-radius:99px;border:1px solid #ffffff44;background:#17171a;color:#fff;font:600 15px Inter,sans-serif;text-align:center;cursor:pointer}
+.btn.main{background:#fff;color:#000}[hidden]{display:none!important}
+#view{display:block;max-width:100%;margin:18px auto 0;border-radius:18px;background:repeating-conic-gradient(#2a2a2e 0 25%,#1a1a1d 0 50%) 0/20px 20px}
+p{color:#aaa;text-align:center}
+</style><style>
+.btn,.btn.main{background:radial-gradient(90% 160% at 0 50%,#c42fe673,transparent 62%) padding-box,linear-gradient(180deg,#1d1c20,#111113) padding-box,linear-gradient(95deg,#e56bff,#c42fe659 30%,#ffffff1f 65%,#ffffff8c) border-box!important;border:1px solid transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:inset 8px 0 18px -10px #d946ef,-4px 0 14px -8px #d946ef!important}
+</style>
+<style>
+label{display:block;margin-top:14px;color:#aaa}
+input,select{width:100%;margin-top:6px;padding:13px 18px;border-radius:99px;border:1px solid #ffffff33;background:#17171a;color:#fff;font:inherit}
+.row{display:flex;gap:10px}.row label{flex:1}.btn:disabled{opacity:.6;cursor:wait}
+</style>
+</head><body><main>
+<a href="tools.html">← Back to tools</a>
+<h1>Video <em>downloader</em></h1>
+<p style="margin:-18px 0 22px;font-size:14px">Save your own videos, or ones you have permission to use.</p>
+<form id="f">
+<label>Video link<input id="url" type="url" required placeholder="https://youtu.be/…"></label>
+<label>Format<select id="fmt"><option value="mp4">Video (MP4)</option><option value="mp3">Audio (MP3)</option></select></label>
+<div class="row" id="quality">
+<label>Resolution<select id="res"><option value="max">Best</option><option value="2160">4K</option><option value="1440">1440p</option><option value="1080" selected>1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></label>
+<label>Frame rate<select id="fps"><option value="max">Best</option><option value="60">60 fps</option><option value="30">30 fps</option></select></label>
+</div>
+<label id="pwrow" hidden>Password<input id="pw" type="password"></label>
+<button id="go" class="btn main">Download</button>
+</form>
+<p id="msg" role="status"></p>
+</main>
+<script>
+const API="https://YOUR-SERVER-ADDRESS"; // change this
+const $=id=>document.getElementById(id);
+$("fmt").onchange=()=>$("quality").hidden=$("fmt").value==="mp3";
+$("f").onsubmit=async e=>{
+  e.preventDefault();
+  $("go").disabled=true;
+  $("msg").textContent="Downloading. This can take a few minutes.";
+  try{
+    const r=await fetch(API+"/download",{method:"POST",
+      headers:{"Content-Type":"application/json","X-Password":$("pw").value},
+      body:JSON.stringify({url:$("url").value,format:$("fmt").value,res:$("res").value,fps:$("fps").value})});
+    if(r.status===401)$("pwrow").hidden=false;
+    if(!r.ok){$("msg").textContent=(await r.json().catch(()=>({}))).error||"The server returned error "+r.status+".";return}
+    const cd=r.headers.get("Content-Disposition")||"";
+    const m=cd.match(/filename\*=UTF-8''([^;]+)/i)||cd.match(/filename="?([^";]+)/i);
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(await r.blob());
+    a.download=m?decodeURIComponent(m[1]):"video."+$("fmt").value;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    $("msg").textContent="Downloaded. Check your downloads folder.";
+  }catch{$("msg").textContent="Couldn’t reach the server. Check the API address and that the server is running."}
+  finally{$("go").disabled=false}
+};
+</script></body></html>
